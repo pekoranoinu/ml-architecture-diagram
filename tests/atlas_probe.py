@@ -13,6 +13,7 @@ from tensor_view_checks import validate_views
 from llm_quant_walkthroughs import comparison_weights, decoder, decoder_parameters, quantize, SCHEMES
 from mac_explorer import spec as mac_example
 from vector_probe import observe_vectors
+from dataflow_probe import observe_dataflow
 from test_tensor_explorer_routing import CHECK
 
 def observations():
@@ -243,7 +244,7 @@ def observations():
             if layer=="conv":
                 page.get_by_label("Output filter",exact=False).select_option("1")
                 page.wait_for_function("document.querySelector('.walk-eq').textContent.endsWith('= -6')")
-                page.get_by_label("Input channel",exact=False).select_option("1")
+                page.locator(".walk").get_by_label("Input channel",exact=False).select_option("1")
                 walk["slice"]=page.locator(".walk-meta").inner_text()
         mac=obs["mac"]={"totals":{},"frames":0,"fits":[],"invalid":[]}
         for node in (n for n in example["nodes"] if "mac" in n):
@@ -291,6 +292,7 @@ def observations():
             try:validate_views(bad,{n["id"]:n for n in bad["nodes"]})
             except ValueError as err:mac["invalid"].append("MAC" in str(err))
         obs["vectors"]=observe_vectors(page,root/"mac.html",example)
+        obs["stationary"]=observe_dataflow(page,root,example)
         browser.close()
     return obs
 

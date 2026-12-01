@@ -12,6 +12,10 @@ class AtlasMinitest < Minitest::Test
   end
   def data = self.class.probe
 
+  def test_whole_map_stationary_schedules_and_detection_replay
+    assert_equal({'os'=>36, 'ws'=>36, 'rs'=>4},data.fetch('stationary'))
+  end
+
   def test_parallel_vector_schedules
     v=data.fetch('vectors')
     assert_equal [1,1,2,2,1,1,2], %w[conv_split conv_lanewise conv_output conv_spatial fc_split fc_lanewise fc_output].map { |k| v.fetch(k) }

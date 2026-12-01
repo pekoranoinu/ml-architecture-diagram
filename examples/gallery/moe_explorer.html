@@ -1169,20 +1169,27 @@ function showOperator(){
  });
  const hasVector=n.walk&&["conv","linear"].includes(n.walk.kind);
  const tabs=hasVector?part(host,"nav","vec-tabs"):null;
+ const flow=n.walk?.kind==="conv"?drawDataflow(host,n):null;
  const vector=hasVector?drawVector(host,n):null;
  const walk=n.walk?drawWalk(host,n):null;
  if(tabs){
   tabs.setAttribute("aria-label","計算動畫");
   const vb=ui("button",tabs,"Vector MAC（向量乘加）"),wb=ui("button",tabs,n.walk.kind==="conv"?"Filter Sweep（空間掃描）":"Matrix View（矩陣全圖）");
-  function chooseVector(on,animate){
-   vector.hidden=!on;walk.hidden=on;vb.setAttribute("aria-pressed",String(on));wb.setAttribute("aria-pressed",String(!on));
-   if(on){walk.pauseWalk();vector.prepareVector();if(animate)vector.playVector()}
-   else{vector.pauseVector();if(animate)walk.playWalk()}
+  const fb=flow?ui("button",tabs,"Convolution Dataflow（卷積資料流）"):null;
+  if(fb)tabs.prepend(fb);
+  function choose(which,animate){
+   if(flow){flow.hidden=which!==flow;flow.pauseFlow();fb.setAttribute("aria-pressed",String(which===flow))}
+   vector.hidden=which!==vector;walk.hidden=which!==walk;vb.setAttribute("aria-pressed",String(which===vector));wb.setAttribute("aria-pressed",String(which===walk));
+   vector.pauseVector();walk.pauseWalk();
+   if(which===flow)flow.prepareFlow(animate);
+   else if(which===vector){vector.prepareVector();if(animate)vector.playVector()}
+   else if(animate)walk.playWalk();
   }
-  vb.onclick=()=>chooseVector(true,!reduced.matches);wb.onclick=()=>chooseVector(false,!reduced.matches);
-  walk.showWalk=()=>chooseVector(false,false);vector.showVector=()=>chooseVector(true,false);
+  if(fb){fb.onclick=()=>choose(flow,!reduced.matches);flow.showFlow=()=>choose(flow,false)}
+  vb.onclick=()=>choose(vector,!reduced.matches);wb.onclick=()=>choose(walk,!reduced.matches);
+  walk.showWalk=()=>choose(walk,false);vector.showVector=()=>choose(vector,false);
   const view=new URLSearchParams(location.hash.slice(1)).get("view");
-  chooseVector(!["walk","mac","terms"].includes(view),!reduced.matches&&view!=="terms");
+  choose(["walk","mac","terms"].includes(view)?walk:view==="lanes"?vector:flow||vector,!reduced.matches&&view!=="terms");
  }
  let scalarHost=host;
  if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}
@@ -1205,11 +1212,17 @@ function showOperator(){
  }
  if(!parents.length)part(inputs,"div","sample",n.note||(external?"推論入口":"此節點沒有上游張量"));
  if(add&&n.skipParent)residualDiagram(inputs,n,parents);
+ let art;motionView=null;
+ const branchFlow=!n.walk&&!n.views?.some(v=>v.kind==="kernel")&&!["nms","decode"].includes(n.op);
+ if(!branchFlow)bench.style.gridTemplateColumns="1fr";
+ if(branchFlow){
  const result=part(bench,"div","result"),rt=part(result,"div","out-top");ui("h3",rt,"Signal Flow（訊號流）");
  const ref=part(rt,"div","signal-output-ref","Y  /  #"+n.id);ui("small",ref,[axes(n).join(" · "),dim(n)].filter(Boolean).join("　"));
- const art=part(result,"div","signal-stage");outerRail(result,n);
+ art=part(result,"div","signal-stage");outerRail(result,n);
  motionView=createSignalView(art,n,parents,chooseBranch,returnMotion,sizes,amounts?.result??axisAmount(n,"C"),ranges);returnMotion=null;
+ }
  function chooseBranch(i,fromCanvas=false){
+  if(!motionView){selectNode(parents[i].id,"operator",true);return}
   motionView.branch=i;
   if(ranges[i]&&(elementIndex<ranges[i].start||elementIndex>=ranges[i].stop))elementIndex=ranges[i].start;
   updateIndex();
@@ -1227,13 +1240,13 @@ function showOperator(){
   const options={axes:"full"};
   if(indexed&&alongX){options.cursor=(elementIndex+.5)/size;if(ranges.length)options.segments=ranges.map(r=>({color:r.color,end:r.stop/size}))}
   if(active)motionView.branch=ranges.indexOf(active);
-  motionView.build(options);queueMotion();
+  if(motionView){motionView.build(options);queueMotion()}
   for(const [i,r] of operandRows.entries()){
    const band=ranges[i],chosen=band&&elementIndex>=band.start&&elementIndex<band.stop;
    const srcIndex=band?elementIndex-band.start:elementIndex;
    const opts={};if(indexed&&alongX&&(chosen||add))opts.cursor=(srcIndex+.5)/axisSize(r.p,axis);
    r.figure.replaceChildren();tensorFigure(r.figure,r.p,r.color,opts);
-   const focused=i===motionView.branch;r.pick.setAttribute("aria-pressed",String(focused));
+   const focused=i===motionView?.branch;r.pick.setAttribute("aria-pressed",String(focused));
    r.row.classList.toggle("active-source",focused);r.row.style.setProperty("--branch",r.color);
    putTerm(r.caption,termName(r.role)+(sizes[i]?"　"+sizes[i]:"")+(band?"　"+axis+" "+band.start+"–"+(band.stop-1):""));
   }
@@ -1253,7 +1266,7 @@ function showOperator(){
  }
  host.append(analysis);
  const sectionNav=part(head,"nav","op-sections");sectionNav.setAttribute("aria-label","算子檢視位置");
- for(const [label,section] of [[walk?"Animation（完整運算）":"MAC（逐項乘加）",tabs||walk||mac],["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
+ for(const [label,section] of [[walk?"Animation（完整運算）":"MAC（逐項乘加）",tabs||walk||mac],[branchFlow?"Flow（資料流）":"Inputs（輸入來源）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
   if(!section||section.hidden)continue;
   const jump=ui("button",sectionNav,label);jump.onclick=()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"})};
  }
@@ -1985,7 +1998,7 @@ function openLinkedLayer(){
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
  const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=view==="vector"&&$("micro").querySelector(".vector-panel");
+ const vector=["vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
  if(mac?.closest?.("details"))mac.closest("details").open=true;
  (vector||walk||mac||$("signature")).scrollIntoView();

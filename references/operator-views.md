@@ -13,9 +13,15 @@ Read the operator implementation, initialization, active configuration and input
 | Graph message passing | Keep feature, edge_index and any edge weights/attributes as separate structural inputs. A model graph contains operations. The separate data graph lives in top-level graphs with labels, normalized [x,y] positions and directed [source,target] edges. Attach `kind: graph` with graph ID, reduce, update rule, optional initial target index and optional recorded aggregate/output feature vectors per target. `graphGlyph` on a node reuses that data graph in the overview. Materialize actual self-loops, duplicate edges and edge direction where relevant. Record degree normalization for GCN, target-neighborhood softmax for GAT, root projection for GraphSAGE, and the scope of readout. Use the captured graph or label a teaching example. |
 | Other or custom modules | Use named axes and the actual stage DAG for parallel or recurrent structures. Attach `kind: pipeline` with stages [operation, tensor shape] and facts [label,value] for a source-verified sequence. Use per-node steps and formulas for norms, embeddings, RNN/LSTM gates, diffusion steps, MoE dispatch/combine or custom operators. For multiple branches show connections in the stage instead of forcing a sequential schematic. |
 
+## Whole-map convolution and detection
+
+Use `#layer=ID&view=dataflow&stationary=os`, `ws`, or `rs` for a captured Conv2d. The same CHW input, OIHW weights and captured output planes feed all three views. Output stationary keeps a partial sum per output location. Weight stationary reuses each coefficient across spatial tiles. Row stationary computes one-dimensional row dot products and reduces them vertically for each output. The logical PE mapping follows the data-reuse definitions in [Chen et al., ISCA 2016](https://eems.mit.edu/wp-content/uploads/2016/04/eyeriss_isca_2016.pdf). Each filter can include `transform: {shift, thresholds}` for threshold counts or `transform: {headShift}` for the LT-IQ integer prediction format.
+
+For square-input anchor-based heads with sigmoid/stride/anchor decoding, use `templates/detection-replay.js`, `templates/detection-replay.css` and the shared `tensor-dataflow.css`. Call `drawDetectionReplay(host,scene)`. [The executable example](../examples/detection_replay.py) documents the scene, image, thresholds, decoded candidate fields and ordering. Each score-ranked row carries its original flat grid index, class, and NMS state. State −1 means retained, −2 means unprocessed at the cap, and a nonnegative state identifies the rank that suppressed it. Preserve the original tie order and multi-label rows. Verify retained indices against the model. Other decoders require their own field mapping and coordinate formulas.
+
 ## Vector multiply–accumulate
 
-For a captured Conv2d or linear `walk`, open `#layer=NODE_ID&view=vector`. Supply all contributing inputs, biases and weights as described below. Multiple output filters enable input broadcast. Adjacent output positions enable weight broadcast. The explorer uses the recorded tensors directly.
+For a captured Conv2d or linear `walk`, open `#layer=NODE_ID&view=lanes`. Supply all contributing inputs, biases and weights as described below. Multiple output filters enable input broadcast. Adjacent output positions enable weight broadcast. The explorer uses the recorded tensors directly.
 
 | Schedule | One frame | Accumulator |
 | --- | --- | --- |
@@ -24,7 +30,7 @@ For a captured Conv2d or linear `walk`, open `#layer=NODE_ID&view=vector`. Suppl
 | Output Parallel | Broadcast one activation slice to P captured weight vectors in the same input group. | Each output channel retains its own sum. |
 | Spatial Parallel (Conv2d) | Broadcast one filter slice to P windows from the chosen x coordinate through the end of that output row. | Each spatial position retains its own sum. |
 
-K is the total reduction dimension. A convolution flattens local input channel, kernel row, kernel column in that order. L is the vector length and P the number of simultaneous vector pairs. Tail frames display their actual valid terms. Full K evaluates complete dot products. The frame comparison holds the work fixed as P changes. Scope all performance claims to the illustrated schedule unless the model provides a measured hardware trace. An example preset is `#layer=conv&view=vector&algorithm=split&width=4&vectors=2`; schedules are `split`, `lanewise`, `output` and `spatial`.
+K is the total reduction dimension. A convolution flattens local input channel, kernel row, kernel column in that order. L is the vector length and P the number of simultaneous vector pairs. Tail frames display their actual valid terms. Full K evaluates complete dot products. The frame comparison holds the work fixed as P changes. Scope all performance claims to the illustrated schedule unless the model provides a measured hardware trace. An example preset is `#layer=conv&view=lanes&algorithm=split&width=4&vectors=2`; schedules are `split`, `lanewise`, `output` and `spatial`.
 
 ## Whole-operator animation
 

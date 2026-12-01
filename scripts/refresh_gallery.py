@@ -19,6 +19,7 @@ EXAMPLES = ROOT / "examples"
 sys.path.insert(0, str(EXAMPLES))
 from graphsage_explorer import spec as graphsage_spec
 from mac_explorer import spec as mac_spec
+from detection_replay import render as render_detection
 
 CARDS = [
     ('mac','CNN → Flatten → FC（完整運算）','沿整張圖移動 Filter，跟隨特徵列展開，再查看整列輸入如何與每個權重欄相乘。','X [2, 4, 4]','Scores [2]','conv','Convolution（卷積）','#73ebc3'),
@@ -38,13 +39,13 @@ def gloss(text):
 
 
 def capture(page, key, node):
-    target = {"mac": ".vector-panel", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
+    target = {"mac": ".df-panel", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
               "causal_decoder": ".family-figure", "graphsage": ".family-figure",
               "lif": ".family-figure"}.get(key, "#scroll")
     if target != "#scroll":
         page.evaluate("id=>selectNode(id,'operator')", node)
     if key == "mac":
-        page.locator('.vector-panel[data-ready="true"] .vec-step').fill("1")
+        page.locator('.df-panel[data-ready="true"] .df-time').fill("4")
     elif key == "unet":
         page.locator(".allocation-key button").nth(1).click()
         page.locator(".signal-time").fill("67")
@@ -83,12 +84,21 @@ def build(destination):
             view = "&amp;view=walk" if key == "mac" else ""
             links = "".join(f'<a href="{path}#layer={layer}{view}">{gloss(label)} →</a>' for layer, label in extras)
             if key == "mac":
-                links += f'<a href="{path}#layer=conv&amp;view=vector">Vector MAC <small>（平行乘加）</small> →</a>'
+                links += f'<a href="{path}#layer=conv&amp;view=dataflow">Convolution Dataflow <small>（卷積資料流）</small> →</a>'
             sections.append(f"""<article style="--tone:{accent}">
   <a class="preview" href="{path}" aria-label="開啟{name}全圖"><img alt="{name}的計算圖預覽" src="data:image/webp;base64,{thumbnail}"></a>
   <div class="copy"><h2><a href="{path}">{gloss(name)}</a></h2><p>{gloss(detail)}</p>
   <dl><div><dt>Input</dt><dd>{gloss(src)}</dd></div><div><dt>Output</dt><dd>{gloss(dst)}</dd></div></dl>
   <footer><a class="open" href="{path}">Open Model <small class="term-gloss">（全圖）</small> <span>↗</span></a><a href="{path}#layer={node}{view}">{gloss(action)} →</a>{links}</footer></div></article>""")
+        render_detection(destination / "detection_replay.html")
+        page.goto((destination / "detection_replay.html").as_uri())
+        page.locator(".nm-phases button").nth(5).click()
+        with Image.open(BytesIO(page.locator(".nm-main").screenshot())) as image:
+            image.thumbnail((1000, 460), Image.Resampling.LANCZOS)
+            encoded = BytesIO()
+            image.convert("RGB").save(encoded, format="WEBP", quality=92)
+        thumb = b64encode(encoded.getvalue()).decode("ascii")
+        sections.append(f'<article style="--tone:#e4bb93"><a class="preview" href="detection_replay.html"><img alt="原圖上的 NMS 候選框與交集" src="data:image/webp;base64,{thumb}"></a><div class="copy"><h2><a href="detection_replay.html">Detection Head → NMS</a></h2><p>從輸出頭網格追蹤候選框，逐輪查看分數、交集、抑制判斷與最終輸出。</p><footer><a class="open" href="detection_replay.html">Open Replay（播放） →</a></footer></div></article>')
         browser.close()
     clips = [("signal-flow.webp", "觀看分支追蹤"), ("llm-quantization-walkthrough.webp", "觀看量化示範")]
     clip_links = "　".join(f'<a href="{file}">{label} ↗</a>' for file, label in clips if (destination / file).is_file())

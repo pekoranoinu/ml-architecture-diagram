@@ -23,10 +23,10 @@ async function vectorOperands(n){
  const [kh,kw]=kernel.kernel,[O,I]=kernel.weight,H=axisSize(parent,"H"),W=axisSize(parent,"W"),ow=axisSize(n,"W");
  const [x,rows]=await Promise.all([walkValues(cfg.x),Promise.all(cfg.filters.map(async rec=>{
   const [w,output]=await Promise.all([walkValues(rec.w),walkValues(rec.out)]);
-  return {o:rec.o,bias:rec.bias,w,output,group:Math.floor(rec.o/(O/kernel.groups))};
+  return {o:rec.o,bias:rec.bias,w,output,transform:rec.transform,group:Math.floor(rec.o/(O/kernel.groups))};
  }))]);
  rows.sort((a,b)=>a.o-b.o);
- return {K:I*kh*kw,H:axisSize(n,"H"),W:ow,rows,conv:true,source:cfg.source,post:cfg.post,axis:"(c, ky, kx)",dims:[I,kh,kw],
+ return {K:I*kh*kw,H:axisSize(n,"H"),W:ow,rows,x,inH:H,inW:W,kernel,conv:true,source:cfg.source,post:cfg.post,axis:"(c, ky, kx)",dims:[I,kh,kw],
   at:(row,pos,k)=>{
    const y=Math.floor(pos/ow)*kernel.stride[0]-kernel.pad[0]+Math.floor(k/kw)%kh*kernel.dilation[0];
    const x0=pos%ow*kernel.stride[1]-kernel.pad[1]+k%kw*kernel.dilation[1];
@@ -59,7 +59,7 @@ function drawVector(host,node){
  add(view,"span","vec-caption","動畫幀表示運算分組；硬體週期與延遲須由執行紀錄量測。");
  const methods={split:["Split-K","分段歸約"],lanewise:["Lane-wise MAC","逐元素累加"],output:["Output Parallel","共享輸入"],spatial:["Spatial Parallel","共享權重"]};
  const link=new URLSearchParams(location.hash.slice(1));
- const preset=link.get("layer")===node.id&&link.get("view")==="vector";
+ const preset=link.get("layer")===node.id&&["vector","lanes"].includes(link.get("view"));
  let op,method="output",tileIndex=0,targets=[],frame=0,timer=0,pending=false,frames=0;
  const btns={};for(const key of Object.keys(methods).filter(key=>conv||key!=="spatial")){
   const [en,zh]=methods[key];const b=button(modes,"vec-mode",en);add(b,"small","","（"+zh+"）");btns[key]=b;

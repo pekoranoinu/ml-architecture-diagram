@@ -545,7 +545,13 @@ Do not:
 - copy a third-party visual asset when an original equivalent can be created;
 - treat an AI-generated raster as structurally authoritative without checking it against the IR.
 
-## 17. Output summary
+## 17. Spatial dataflow and detection replay
+
+For Conv2d with captured operands, use the full input map, kernel, input patch, and output map as the initial operator view. Compare output stationary, weight stationary, and row stationary schedules on the same operands. Label index order, stride, dilation, all padding edges, and boundary values. Explain the displayed address and partial sum with numbers from the active frame. Use recorded postprocessing parameters when the output includes quantization or a spiking activation.
+
+For an anchor-based detector, connect a selected head channel and grid cell to the decoded candidate, confidence rank, actual NMS decisions, and final image coordinates. Capture the pre-NMS candidate list, suppression lineage, and retained indices at the source thresholds. Follow the adapter contract and working examples in [operator views](references/operator-views.md).
+
+## 18. Output summary
 
 When delivering a figure, briefly state:
 

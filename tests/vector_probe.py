@@ -7,7 +7,7 @@ def observe_vectors(page, path, example):
         traces = {(t["out"], t["at"][0]*width_out+t["at"][1] if conv else 0): t for t in node["mac"]["traces"]}
         methods = ("split", "lanewise", "output", "spatial") if conv else ("split", "lanewise", "output")
         for method in methods:
-            page.goto(path.as_uri()+f"#layer={node['id']}&view=vector&algorithm={method}&width=4&vectors=2")
+            page.goto(path.as_uri()+f"#layer={node['id']}&view=lanes&algorithm={method}&width=4&vectors=2")
             panel = page.locator(".vector-panel:not([hidden])[data-ready=true]")
             panel.wait_for()
             assert panel.locator(".vec-mode[aria-pressed=true]").inner_text().startswith(
@@ -44,7 +44,7 @@ def observe_vectors(page, path, example):
             assert final == {key:traces[key]["expected"] for key in seen}
             result[node["id"]+"_"+method] = len(final)
             result["frames"] += len(recorded)
-    page.goto(path.as_uri()+"#layer=conv&view=vector&algorithm=split&width=18&vectors=8")
+    page.goto(path.as_uri()+"#layer=conv&view=lanes&algorithm=split&width=18&vectors=8")
     panel=page.locator(".vector-panel:not([hidden])[data-ready=true]")
     panel.wait_for()
     panel.locator(".vec-slice").select_option("16")

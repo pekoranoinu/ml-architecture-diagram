@@ -27,7 +27,9 @@ Every push runs the Ruby Minitest suite and rebuilds the interactive pages and t
 
 Follow a single forward pass through [Filter Sweep](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=walk), [Flatten](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=flatten&view=walk), and [Fully Connected](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=fc&view=walk). Scrub the time slider, click an output-map location, or play the sequence to follow feature rows into the final projection. Exact scalar products remain available in the expandable detail.
 
-[Compare vector MAC schedules](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=vector&algorithm=split&width=4&vectors=2) on the same recorded tensors. Change the vector length and parallel vector count to see which inputs are shared, where partial sums accumulate, and how many animation frames the same work requires.
+[Compare vector MAC schedules](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=lanes&algorithm=split&width=4&vectors=2) on the same recorded tensors. Change the vector length and parallel vector count to see which inputs are shared, where partial sums accumulate, and how many animation frames the same work requires.
+
+[Compare whole-map convolution dataflows](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=dataflow) and [follow a detection head through class-aware NMS](https://pekoranoinu.github.io/ml-architecture-diagram/detection_replay.html). The detection example uses a reproducible teaching tensor and displays the ranked candidate pair, intersection, decision, and final boxes on the same image.
 
 After changing the models or renderer, regenerate the nine example pages, thumbnails and gallery index from the repository root:
 
