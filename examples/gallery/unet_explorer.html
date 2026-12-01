@@ -194,6 +194,7 @@ b,strong{font-weight:700}
 
 
 
+#caseStudy[hidden],#stats[hidden]{display:none}#caseStudy{border-inline-start:3px solid var(--accent);padding:3px 0 3px 15px;margin:12px 0}#caseStudy h2{font-size:clamp(18px,2vw,25px);line-height:1.3;margin:0;color:var(--ink)}#caseStudy p{font:600 clamp(16px,1.5vw,20px)/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:6px 0;color:var(--ink)}#caseEvidence{display:block;font-size:14px;color:var(--muted)}#caseActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#caseActions a,.case-back{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--control);text-decoration:none;font-size:15px}#caseActions a:first-child{border-color:var(--accent);color:var(--accent)}#caseActions a:focus-visible,.case-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head><body>
 <div class="nav"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2 9 13-7 13 7-13 7z M2 15l13 7 13-7 M2 21l13 7 13-7"/></svg><strong>Model Atlas</strong><label><span>Layer（層）</span> <select id="jump" aria-label="跳至 Layer"></select></label>
 <div id="appearance" role="group" aria-label="外觀模式">
@@ -201,7 +202,7 @@ b,strong{font-weight:700}
 <button type="button" data-mode="light" aria-label="日間模式" title="日間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.5v2m0 13v2M1.5 10h2m13 0h2M4 4l1.4 1.4m9.2 9.2L16 16M4 16l1.4-1.4m9.2-9.2L16 4"/></svg><span>日間</span></button>
 <button type="button" data-mode="dark" aria-label="夜間模式" title="夜間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.9 12.2A7.2 7.2 0 0 1 7.8 3.1a7.3 7.3 0 1 0 9.1 9.1Z"/></svg><span>夜間</span></button>
 </div></div>
-<main><header class="studio-header"><div class="headline"><h1 id="title"></h1><p id="sub"></p><div id="stats"></div></div>
+<main><header class="studio-header"><div class="headline"><h1 id="title"></h1><p id="sub"></p><section id="caseStudy" hidden aria-labelledby="caseQuestion"><h2 id="caseQuestion"></h2><p id="caseFinding"></p><small id="caseEvidence"></small><nav id="caseActions" aria-label="追查這個結果"></nav></section><div id="stats"></div></div>
 <section class="studio" aria-label="立體檢視"><div class="scene-title"><span class="scene-mark" aria-hidden="true"></span><span id="sceneScope"></span><strong id="sceneTitle"></strong></div>
 <svg class="registration" viewBox="0 0 500 246" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
 <g class="reticle"><ellipse cx="250" cy="189" rx="144" ry="31" stroke-dasharray="58 6 2 6"/><ellipse cx="250" cy="189" rx="133" ry="27" stroke-dasharray="1 7"/></g>
@@ -612,7 +613,7 @@ function defs(){
  const marker=el("marker",d,{id:"arrow"+i,viewBox:"0 0 8 8",refX:6.5,refY:4,markerWidth:5,markerHeight:5,orient:"auto"});el("path",marker,{d:"M0 0L8 4L0 8z",fill:c})}
 }
 function selectNode(id,view="detail",follow=false){
- if(follow&&mode==="operator")opTrail.push({id:nid,step:selectedStep,idx:elementIndex,motion:motionView&&{branch:motionView.branch,time:motionView.time,spread:motionView.spread}});else opTrail.length=0;
+ if(follow&&mode==="operator")opTrail.push({id:nid,step:selectedStep,walk:$("micro").querySelector(".walk:not([hidden])")?.captureWalk?.(),idx:elementIndex,motion:motionView&&{branch:motionView.branch,time:motionView.time,spread:motionView.spread}});else opTrail.length=0;
  const n=nodes.get(id);nid=id;gid=n.group;mode=view;editing=false;phase=0;selectedStep=0;elementIndex=0;draw();if(follow&&view==="operator")focusOperator()
 }
 function ranks(items,edges){
@@ -782,6 +783,7 @@ function fitPaintedLabels(plot){
  svg.setAttribute("viewBox",[left,top,right-left,bottom-top].join(" "));
 }
 function draw(spaced=null){
+ $("caseStudy").hidden=!M.caseStudy||mode!=="all";$("stats").hidden=!!M.caseStudy&&mode==="all";
  activePort=null;motionView=null;
  $("scroll").classList.toggle("hid",mode==="operator");$("micro").classList.toggle("hid",mode!=="operator");
  if(mode==="operator"){tracks=[];showOperator();chromeUI();inspect();return}
@@ -918,7 +920,7 @@ for(const g of M.groups){const opt=ui("option",$("stages"),g.label);opt.value=g.
 $("geometry").textContent=M.geometry||"影像張量的面寬與面高對應 W、H，疊層厚度對應 C。尺寸採壓縮比例，請以標示數值為準。";
 for(const s of M.sources){const li=ui("li",$("sources"));if(/^https:\/\//.test(s)){const a=ui("a",li,s);a.href=s}else li.textContent=s}
 // The transport follows real graph edges. Its clock is illustrative.
-let motionView=null,returnMotion=null,animationFrame=0,rankLights=[],litRank=-1;
+let motionView=null,returnMotion=null,returnWalk=null,animationFrame=0,rankLights=[],litRank=-1;
 function focusOperator(){
  const heading=$("micro").querySelector("h2");heading.tabIndex=-1;heading.focus({preventScroll:true});
  const top=heading.getBoundingClientRect().top;if(top<0||top>innerHeight*.5)$("micro").scrollIntoView({block:"start"});
@@ -929,7 +931,7 @@ function focusGraphNode(id){
 }
 function goUp(){
  if(mode==="operator"&&opTrail.length){
-  const prev=opTrail.pop();nid=prev.id;gid=nodes.get(nid).group;selectedStep=prev.step;elementIndex=prev.idx;returnMotion=prev.motion;draw();focusOperator();
+  const prev=opTrail.pop();nid=prev.id;gid=nodes.get(nid).group;selectedStep=prev.step;elementIndex=prev.idx;returnMotion=prev.motion;returnWalk=prev.walk;draw();returnWalk=null;focusOperator();
  }else if(mode==="operator"){setMode("detail");focusGraphNode(nid)}
  else if(mode==="detail"){setMode("all");focusGraphNode(gid)}
 }
@@ -1159,6 +1161,9 @@ function showOperator(){
  part(name,"div","eyebrow",groups.get(gid).label+"　/　#"+n.id);ui("h2",name,title);
  const back=ui("button",name,opTrail.length?"← #"+opTrail.at(-1).id:"← Stage（回區段）");back.id="opBack";back.title="Esc · 返回上一個檢視";back.onclick=goUp;
  part(head,"div","shape-tag",axes(n).join(" · ")+"　 "+dim(n));
+ if(M.caseStudy&&new URLSearchParams(location.hash.slice(1)).get("from")==="case"){
+  const result=part(host,"a","case-back","← 回到分析問題");result.href="#analysis";
+ }
  const amounts=mergeAmounts(n);if(amounts)mergeRibbon(host,n,amounts);
  const sizes=parents.map((p,i)=>{
   const label=amounts?.values[i]??axisAmount(p,"C"),r=ranges[i];
@@ -1193,8 +1198,9 @@ function showOperator(){
   if(fb){fb.onclick=()=>choose(flow,!reduced.matches);flow.showFlow=()=>choose(flow,false)}
   vb.onclick=()=>choose(vector,!reduced.matches);wb.onclick=()=>choose(walk,!reduced.matches);
   walk.showWalk=()=>choose(walk,false);vector.showVector=()=>choose(vector,false);
-  const view=new URLSearchParams(location.hash.slice(1)).get("view");
-  choose(["walk","mac","terms"].includes(view)?walk:view==="lanes"?vector:(["dataflow","vector"].includes(view)?flow:array)||vector,!reduced.matches&&view!=="terms");
+  const query=new URLSearchParams(location.hash.slice(1)),view=query.get("layer")===n.id?query.get("view"):null;
+  const chosen=view==="pe"&&array?array:view==="lanes"?vector:["dataflow","vector"].includes(view)?flow||vector:walk;
+  choose(chosen,Boolean(view)&&query.get("from")!=="case"&&!reduced.matches&&view!=="terms");
  }
  let scalarHost=host;
  if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}
@@ -1998,16 +2004,34 @@ scene.onkeydown=e=>{
 for(const item of M.spotlights||[]){const id=typeof item==="string"?item:item.id,n=nodes.get(id);if(n){const b=ui("button",$("shortcuts"),(item.label||n.label)+"  #"+id+"  ↗");b.onclick=()=>{selectNode(id,"operator");if(item.view)document.querySelector('.family-tabs [data-kind="'+item.view+'"]')?.click();focusOperator()}}}
 for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>appearance.choose(button.dataset.mode);
 appearance.apply();
+let lastCaseLink;
+if(M.caseStudy){
+ const study=M.caseStudy;
+ $("caseQuestion").textContent=study.question;$("caseFinding").textContent=study.finding;$("caseEvidence").textContent=study.evidence;
+ for(const a of study.actions){
+  const query=new URLSearchParams({layer:a.node,from:"case"});if(a.view)query.set("view",a.view);
+  const link=ui("a",$("caseActions"),a.label+" →");link.href="#"+query;link.onclick=()=>{lastCaseLink=link};
+ }
+}
 function openLinkedLayer(){
  const query=new URLSearchParams(location.hash.slice(1)),layer=query.get("layer");
+ if(location.hash==="#analysis"&&M.caseStudy){
+  setMode("all");(lastCaseLink||$("caseActions").firstElementChild)?.focus({preventScroll:true});$("caseStudy").scrollIntoView({block:"center"});return true;
+ }
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
  const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
+ const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".pe-panel:not([hidden]),.df-panel:not([hidden]),.vector-panel:not([hidden])");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
+ const family=[...$("micro").querySelectorAll(".family-tabs [data-kind]")].find(b=>b.dataset.kind===view);
+ if(family)family.click();
  if(mac?.closest?.("details"))mac.closest("details").open=true;
- (vector||walk||mac||$("signature")).scrollIntoView();
- if(!reduced.matches){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
+ const target=family?.closest(".family-view")||vector||walk||mac;
+ const back=$("micro").querySelector(".case-back");
+ if(back&&target)target.before(back);
+ back?.focus({preventScroll:true});
+ (back||target||$("signature")).scrollIntoView();
+ if(!reduced.matches&&query.get("from")!=="case"){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
  return true;
 }
 if(!openLinkedLayer())draw();

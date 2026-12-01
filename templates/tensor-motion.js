@@ -1,5 +1,5 @@
 // The transport follows real graph edges. Its clock is illustrative.
-let motionView=null,returnMotion=null,animationFrame=0,rankLights=[],litRank=-1;
+let motionView=null,returnMotion=null,returnWalk=null,animationFrame=0,rankLights=[],litRank=-1;
 function focusOperator(){
  const heading=$("micro").querySelector("h2");heading.tabIndex=-1;heading.focus({preventScroll:true});
  const top=heading.getBoundingClientRect().top;if(top<0||top>innerHeight*.5)$("micro").scrollIntoView({block:"start"});
@@ -10,7 +10,7 @@ function focusGraphNode(id){
 }
 function goUp(){
  if(mode==="operator"&&opTrail.length){
-  const prev=opTrail.pop();nid=prev.id;gid=nodes.get(nid).group;selectedStep=prev.step;elementIndex=prev.idx;returnMotion=prev.motion;draw();focusOperator();
+  const prev=opTrail.pop();nid=prev.id;gid=nodes.get(nid).group;selectedStep=prev.step;elementIndex=prev.idx;returnMotion=prev.motion;returnWalk=prev.walk;draw();returnWalk=null;focusOperator();
  }else if(mode==="operator"){setMode("detail");focusGraphNode(nid)}
  else if(mode==="detail"){setMode("all");focusGraphNode(gid)}
 }

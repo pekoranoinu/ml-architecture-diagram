@@ -10,6 +10,7 @@ def render(source, destination):
     nodes = {n["id"]: n for n in data["nodes"]}
     if len(nodes) != len(data["nodes"]) or len(groups) != len(data["groups"]):
         raise ValueError("Node and group IDs must be unique")
+
     for port in ("inputs", "outputs"):
         if port in data and (not isinstance(data[port], list) or
                              any(not isinstance(key, str) or key not in nodes for key in data[port])):
@@ -52,6 +53,31 @@ def render(source, destination):
                 raise ValueError(f"Concat extent differs from the input sum at {n['id']}")
     tuple(TopologicalSorter({n["id"]: n["parents"] for n in nodes.values()}).static_order())
     validate_views(data, nodes)
+    study = data.get("caseStudy")
+    if study is not None:
+        if not isinstance(study, dict) or not all(isinstance(study.get(k), str) and study[k].strip()
+                                                  for k in ("question", "finding", "evidence")):
+            raise ValueError("caseStudy needs a question, finding and evidence")
+        actions = study.get("actions")
+        if not isinstance(actions, list) or not actions:
+            raise ValueError("caseStudy needs a route to the evidence")
+        for a in actions:
+            if (not isinstance(a, dict) or not isinstance(a.get("label"), str) or not a["label"].strip()
+                    or not isinstance(a.get("node"), str) or a["node"] not in nodes):
+                raise ValueError("Invalid caseStudy action or node")
+            node = nodes[a["node"]]
+            views = {v["kind"] for v in node.get("views", [])}
+            kind = node.get("walk", {}).get("kind")
+            if kind:
+                views.add("walk")
+            if kind in ("conv", "linear"):
+                views.add("lanes")
+            if kind == "conv":
+                views.update(("dataflow", "pe"))
+            if node.get("mac"):
+                views.add("terms")
+            if "view" in a and (not isinstance(a["view"], str) or a["view"] not in views):
+                raise ValueError(f"Unsupported caseStudy view for {node['id']}")
     stage_sources = {key: set() for key in groups}
     for n in nodes.values():
         stage_sources[n["group"]].update(nodes[p]["group"] for p in n["parents"] if nodes[p]["group"] != n["group"])

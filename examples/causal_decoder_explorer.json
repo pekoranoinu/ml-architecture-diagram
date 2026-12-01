@@ -1,5 +1,11 @@
 {
   "file": "causal_decoder",
+  "caseStudy": {
+    "question": "同一段 Prompt 多一個 Token，要多存多少 KV Cache？",
+    "finding": "在這個單層模型，4 個 Token 的 K 與 V 合計 128 bytes。增加一個 Token 後合計 160 bytes。",
+    "evidence": "教學模型 · Token IDs [1, 7, 11, 3] · batch 1 · 2 個 KV heads · 每個 head 4 維 · FP16",
+    "actions": [{"label":"比較 4 與 5 個 Token","node":"cache_k","view":"kv_cache"},{"label":"查看哪些 Query 共用 KV","node":"gqa","view":"attention"}]
+  },
   "title": "Causal Decoder（因果解碼器）",
   "subtitle": "Miniature LLM · One Decoder Block · Prefill 4 Tokens · FP16 KV Cache",
   "stats": [

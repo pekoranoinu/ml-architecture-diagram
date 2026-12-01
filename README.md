@@ -3,37 +3,27 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](pyproject.toml)
 
-A framework-neutral **Agent Skill + Architecture IR + scientific renderer toolkit** for creating accurate, publication-oriented, editable machine-learning architecture diagrams from model code, structured specifications, or prose descriptions.
+Use this agent skill to investigate a neural network and produce an offline interactive HTML explorer or an editable architecture figure. It accepts model code, an exported graph or a structured specification.
 
-The project separates architecture fidelity from figure design:
+## 從一個模型問題開始
 
-1. recover the real computation path from code/configuration;
-2. normalize it into a framework-neutral Architecture IR;
-3. semantically review ambiguous parser output without changing exact topology;
-4. compile architecture-specific visual grammar;
-5. compose evidence-backed scientific mini-illustrations;
-6. derive a paper-facing publication view with provenance;
-7. jointly optimize stage layout and obstacle-aware edge routing;
-8. optionally expand a verified proposed block into a detailed panel;
-9. export editable SVG, draw.io, and native PowerPoint shapes, plus PNG/PDF.
+把模型檔案交給 Agent，並告訴它你想確認哪個結果。有原始碼或設定檔，就能分析實際執行的 Stage、各層維度與分支。有一組可執行輸入和權重，或配對的張量紀錄，就能追到這個樣本的輸出數值。要分析預測對錯，再附上標註、資料切分與評估方法。
 
-![Architecture preview](assets/preview.svg)
+> 使用 $ml-architecture-diagram 分析這個模型和這筆輸入。先讓我看到輸出，再讓我點一個結果，沿著原始座標追到產生它的計算。請輸出可離線開啟的 HTML。
 
-## Interactive examples
+| 可以先問 | 在範例裡試一次 |
+|---|---|
+| 同一筆輸入的兩個 CNN 分數怎麼算？ | 在 [CNN → Flatten → FC](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#analysis) 打開 Output 0，再前進一格，對照同一列 Activation 和兩欄不同的 Weight。 |
+| 多解碼一個 Token 要多存多少？ | 在 [Causal Decoder](https://pekoranoinu.github.io/ml-architecture-diagram/causal_decoder_explorer.html#analysis) 打開 KV Cache，將 Decode Step 從 0 調到 1，比較前後的 Bytes。 |
+| 哪個候選框被保留？ | 在 [Detection Head → NMS](https://pekoranoinu.github.io/ml-architecture-diagram/detection_replay.html) 對照兩個框的交集、IoU 與最後留下的框。 |
 
-Explore the [live gallery](https://pekoranoinu.github.io/ml-architecture-diagram/) or open the [bundled offline copy](examples/gallery/index.html) in a browser. In [U-Net Skip Concat](https://pekoranoinu.github.io/ml-architecture-diagram/unet_explorer.html#layer=cat2), select an input to inspect its channel count, share and output indices.
+也可以直接從指定細節進入，例如 [Concat 的通道分配](https://pekoranoinu.github.io/ml-architecture-diagram/unet_explorer.html#layer=cat2) 或 [三種 Stationary 的 PE Array](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=pe)。完整清單含 SNN、GNN、MoE、量化與其他架構。[線上範例](https://pekoranoinu.github.io/ml-architecture-diagram/) · [離線入口](examples/gallery/index.html) · [Skill 使用流程](SKILL.md)
 
-Every push runs the Ruby Minitest suite and rebuilds the interactive pages and thumbnails from the model definitions. A passing build of the current `main` revision publishes the gallery to GitHub Pages. Follow [workflow runs](https://github.com/pekoranoinu/ml-architecture-diagram/actions/workflows/gallery.yml) for test and deployment results.
+For publication figures, the toolkit recovers a framework-neutral architecture graph and exports editable SVG, draw.io and PowerPoint, plus PNG/PDF. [Worked example](docs/real-model-workflow.md)
 
-Follow a single forward pass through [Filter Sweep](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=walk), [Flatten](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=flatten&view=walk), and [Fully Connected](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=fc&view=walk). Scrub the time slider, click an output-map location, or play the sequence to follow feature rows into the final projection. Exact scalar products remain available in the expandable detail.
+## Rebuild the interactive gallery
 
-[Compare vector MAC schedules](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=lanes&algorithm=split&width=4&vectors=2) on the same recorded tensors. Change the vector length and parallel vector count to see which inputs are shared, where partial sums accumulate, and how many animation frames the same work requires.
-
-[Compare whole-map convolution dataflows](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=dataflow) and [follow a detection head through class-aware NMS](https://pekoranoinu.github.io/ml-architecture-diagram/detection_replay.html). The detection example uses a reproducible teaching tensor and displays the ranked candidate pair, intersection, decision, and final boxes on the same image.
-
-[Replay three synchronized PE arrays](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=pe). Pick a PE to highlight its activation and output on the complete feature maps. The detection replay includes a field table with CHW indices, candidate indices, signed storage bits and per-channel fractional precision.
-
-After changing the models or renderer, regenerate the nine example pages, thumbnails and gallery index from the repository root:
+Every push runs Minitest and rebuilds the gallery. A passing build of the current `main` revision publishes the examples to GitHub Pages. [Workflow runs](https://github.com/pekoranoinu/ml-architecture-diagram/actions/workflows/gallery.yml)
 
 ```sh
 python -m pip install playwright pillow numpy

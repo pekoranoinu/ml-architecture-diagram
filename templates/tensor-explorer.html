@@ -34,6 +34,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 __TENSOR_STUDIO_CSS__
 __MAC_CSS__
 __WALK_CSS__
+#caseStudy[hidden],#stats[hidden]{display:none}#caseStudy{border-inline-start:3px solid var(--accent);padding:3px 0 3px 15px;margin:12px 0}#caseStudy h2{font-size:clamp(18px,2vw,25px);line-height:1.3;margin:0;color:var(--ink)}#caseStudy p{font:600 clamp(16px,1.5vw,20px)/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:6px 0;color:var(--ink)}#caseEvidence{display:block;font-size:14px;color:var(--muted)}#caseActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#caseActions a,.case-back{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--control);text-decoration:none;font-size:15px}#caseActions a:first-child{border-color:var(--accent);color:var(--accent)}#caseActions a:focus-visible,.case-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head><body>
 <div class="nav"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2 9 13-7 13 7-13 7z M2 15l13 7 13-7 M2 21l13 7 13-7"/></svg><strong>Model Atlas</strong><label><span>Layer（層）</span> <select id="jump" aria-label="跳至 Layer"></select></label>
 <div id="appearance" role="group" aria-label="外觀模式">
@@ -41,7 +42,7 @@ __WALK_CSS__
 <button type="button" data-mode="light" aria-label="日間模式" title="日間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.5v2m0 13v2M1.5 10h2m13 0h2M4 4l1.4 1.4m9.2 9.2L16 16M4 16l1.4-1.4m9.2-9.2L16 4"/></svg><span>日間</span></button>
 <button type="button" data-mode="dark" aria-label="夜間模式" title="夜間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.9 12.2A7.2 7.2 0 0 1 7.8 3.1a7.3 7.3 0 1 0 9.1 9.1Z"/></svg><span>夜間</span></button>
 </div></div>
-<main><header class="studio-header"><div class="headline"><h1 id="title"></h1><p id="sub"></p><div id="stats"></div></div>
+<main><header class="studio-header"><div class="headline"><h1 id="title"></h1><p id="sub"></p><section id="caseStudy" hidden aria-labelledby="caseQuestion"><h2 id="caseQuestion"></h2><p id="caseFinding"></p><small id="caseEvidence"></small><nav id="caseActions" aria-label="追查這個結果"></nav></section><div id="stats"></div></div>
 <section class="studio" aria-label="立體檢視"><div class="scene-title"><span class="scene-mark" aria-hidden="true"></span><span id="sceneScope"></span><strong id="sceneTitle"></strong></div>
 <svg class="registration" viewBox="0 0 500 246" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
 <g class="reticle"><ellipse cx="250" cy="189" rx="144" ry="31" stroke-dasharray="58 6 2 6"/><ellipse cx="250" cy="189" rx="133" ry="27" stroke-dasharray="1 7"/></g>
@@ -167,7 +168,7 @@ function defs(){
  const marker=el("marker",d,{id:"arrow"+i,viewBox:"0 0 8 8",refX:6.5,refY:4,markerWidth:5,markerHeight:5,orient:"auto"});el("path",marker,{d:"M0 0L8 4L0 8z",fill:c})}
 }
 function selectNode(id,view="detail",follow=false){
- if(follow&&mode==="operator")opTrail.push({id:nid,step:selectedStep,idx:elementIndex,motion:motionView&&{branch:motionView.branch,time:motionView.time,spread:motionView.spread}});else opTrail.length=0;
+ if(follow&&mode==="operator")opTrail.push({id:nid,step:selectedStep,walk:$("micro").querySelector(".walk:not([hidden])")?.captureWalk?.(),idx:elementIndex,motion:motionView&&{branch:motionView.branch,time:motionView.time,spread:motionView.spread}});else opTrail.length=0;
  const n=nodes.get(id);nid=id;gid=n.group;mode=view;editing=false;phase=0;selectedStep=0;elementIndex=0;draw();if(follow&&view==="operator")focusOperator()
 }
 function ranks(items,edges){
@@ -212,6 +213,7 @@ function fitPaintedLabels(plot){
  svg.setAttribute("viewBox",[left,top,right-left,bottom-top].join(" "));
 }
 function draw(spaced=null){
+ $("caseStudy").hidden=!M.caseStudy||mode!=="all";$("stats").hidden=!!M.caseStudy&&mode==="all";
  activePort=null;motionView=null;
  $("scroll").classList.toggle("hid",mode==="operator");$("micro").classList.toggle("hid",mode!=="operator");
  if(mode==="operator"){tracks=[];showOperator();chromeUI();inspect();return}
@@ -359,16 +361,34 @@ __TENSOR_STUDIO_JS__
 for(const item of M.spotlights||[]){const id=typeof item==="string"?item:item.id,n=nodes.get(id);if(n){const b=ui("button",$("shortcuts"),(item.label||n.label)+"  #"+id+"  ↗");b.onclick=()=>{selectNode(id,"operator");if(item.view)document.querySelector('.family-tabs [data-kind="'+item.view+'"]')?.click();focusOperator()}}}
 for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>appearance.choose(button.dataset.mode);
 appearance.apply();
+let lastCaseLink;
+if(M.caseStudy){
+ const study=M.caseStudy;
+ $("caseQuestion").textContent=study.question;$("caseFinding").textContent=study.finding;$("caseEvidence").textContent=study.evidence;
+ for(const a of study.actions){
+  const query=new URLSearchParams({layer:a.node,from:"case"});if(a.view)query.set("view",a.view);
+  const link=ui("a",$("caseActions"),a.label+" →");link.href="#"+query;link.onclick=()=>{lastCaseLink=link};
+ }
+}
 function openLinkedLayer(){
  const query=new URLSearchParams(location.hash.slice(1)),layer=query.get("layer");
+ if(location.hash==="#analysis"&&M.caseStudy){
+  setMode("all");(lastCaseLink||$("caseActions").firstElementChild)?.focus({preventScroll:true});$("caseStudy").scrollIntoView({block:"center"});return true;
+ }
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
  const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
+ const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".pe-panel:not([hidden]),.df-panel:not([hidden]),.vector-panel:not([hidden])");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
+ const family=[...$("micro").querySelectorAll(".family-tabs [data-kind]")].find(b=>b.dataset.kind===view);
+ if(family)family.click();
  if(mac?.closest?.("details"))mac.closest("details").open=true;
- (vector||walk||mac||$("signature")).scrollIntoView();
- if(!reduced.matches){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
+ const target=family?.closest(".family-view")||vector||walk||mac;
+ const back=$("micro").querySelector(".case-back");
+ if(back&&target)target.before(back);
+ back?.focus({preventScroll:true});
+ (back||target||$("signature")).scrollIntoView();
+ if(!reduced.matches&&query.get("from")!=="case"){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
  return true;
 }
 if(!openLinkedLayer())draw();

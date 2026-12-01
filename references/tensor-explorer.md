@@ -1,5 +1,13 @@
 # Interactive tensor explorer
 
+## Choose the opening view
+
+Add a top-level `caseStudy` when the source supports a concrete finding. Supply `question`, `finding` and `evidence` as text, plus an `actions` array. Each action has a visible `label`, an existing `node` ID and an optional `view` supported by that node. Label recorded results, calculated examples and simulations by their source. The landing page displays the result and links to its evidence. A `#analysis` link opens this question directly. Within a case the calculation starts paused. A model without a case opens at its architecture.
+
+For example, the [CNN fixture](../examples/mac_explorer.py) computes both raw output scores from its NumPy input. Its first action opens `{"label":"追查 Output 0","node":"fc","view":"walk"}`. The [decoder fixture](../examples/causal_decoder_explorer.json) sets `view` to `kv_cache` at the cache node. Use [the analysis guide](analysis-workflow.md) to decide whether your evidence supports a comparable case.
+
+## Explore the graph
+
 The Model and Stage transport scrubs dependency depth. Click a Stage connector to open the receiving operator with that ordered input selected. Concat and Add inputs keep their branch colors across these views; a dashed route identifies a declared shortcut. In Signal Flow, select a source in the diagram or input list. Read the counts on the incoming lanes. For a numeric Concat the bar widths and percentages use input extent divided by output extent on the declared axis. Symbolic sizes keep their names. Residual Add labels show the common size. A concrete Concat slice selects the corresponding output channel and vice versa. For fan-in above three, the diagram shows a labeled window and the input list retains all branches. Explode separates representative slices along the horizontal axis; labels retain the model’s full extents. Playback illustrates data order. The range supports keyboard scrubbing, and Escape returns to the previous operator or enclosing graph. Reduced-motion mode opens with playback paused.
 
 Operator drill-downs display a formula, its meaning and, when supplied, symbol definitions and a worked substitution. For a fused or custom operator add `formula` to its node: `{"expression":"Y = XWᵀ + b","explanation":"每個輸出對輸入做加權和，再加上偏置。","symbols":[["W","輸出 × 輸入的權重"],["b","輸出偏置"]],"example":"[2,6] × [6,8] → [2,8]"}`. Preserve slices, offsets, approximations and reduction axes from the implementation. Source algorithm steps remain accessible. The quantization inspector substitutes the selected weight and comparison scheme. On first open the background is black; a saved theme preference takes precedence.

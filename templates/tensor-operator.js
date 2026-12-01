@@ -49,6 +49,9 @@ function showOperator(){
  part(name,"div","eyebrow",groups.get(gid).label+"　/　#"+n.id);ui("h2",name,title);
  const back=ui("button",name,opTrail.length?"← #"+opTrail.at(-1).id:"← Stage（回區段）");back.id="opBack";back.title="Esc · 返回上一個檢視";back.onclick=goUp;
  part(head,"div","shape-tag",axes(n).join(" · ")+"　 "+dim(n));
+ if(M.caseStudy&&new URLSearchParams(location.hash.slice(1)).get("from")==="case"){
+  const result=part(host,"a","case-back","← 回到分析問題");result.href="#analysis";
+ }
  const amounts=mergeAmounts(n);if(amounts)mergeRibbon(host,n,amounts);
  const sizes=parents.map((p,i)=>{
   const label=amounts?.values[i]??axisAmount(p,"C"),r=ranges[i];
@@ -83,8 +86,9 @@ function showOperator(){
   if(fb){fb.onclick=()=>choose(flow,!reduced.matches);flow.showFlow=()=>choose(flow,false)}
   vb.onclick=()=>choose(vector,!reduced.matches);wb.onclick=()=>choose(walk,!reduced.matches);
   walk.showWalk=()=>choose(walk,false);vector.showVector=()=>choose(vector,false);
-  const view=new URLSearchParams(location.hash.slice(1)).get("view");
-  choose(["walk","mac","terms"].includes(view)?walk:view==="lanes"?vector:(["dataflow","vector"].includes(view)?flow:array)||vector,!reduced.matches&&view!=="terms");
+  const query=new URLSearchParams(location.hash.slice(1)),view=query.get("layer")===n.id?query.get("view"):null;
+  const chosen=view==="pe"&&array?array:view==="lanes"?vector:["dataflow","vector"].includes(view)?flow||vector:walk;
+  choose(chosen,Boolean(view)&&query.get("from")!=="case"&&!reduced.matches&&view!=="terms");
  }
  let scalarHost=host;
  if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}

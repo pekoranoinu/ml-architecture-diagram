@@ -39,14 +39,14 @@ def gloss(text):
 
 
 def capture(page, key, node):
-    target = {"mac": ".pe-panel", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
+    target = {"mac": ".walk", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
               "causal_decoder": ".family-figure", "graphsage": ".family-figure",
               "lif": ".family-figure"}.get(key, "#scroll")
-    if target != "#scroll":
-        page.evaluate("id=>selectNode(id,'operator')", node)
     if key == "mac":
-        page.locator('.pe-panel[data-ready="true"] .pe-time').fill("4")
-    elif key == "unet":
+        page.goto(page.url.split("#")[0]+"#layer=fc&view=walk&from=case")
+    elif target != "#scroll":
+        page.evaluate("id=>selectNode(id,'operator')", node)
+    if key == "unet":
         page.locator(".allocation-key button").nth(1).click()
         page.locator(".signal-time").fill("67")
     elif key == "causal_decoder":

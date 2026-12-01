@@ -47,6 +47,11 @@ def spec():
     return dict(title="Convolution & Fully Connected",subtitle="Activation × Weight · 逐幀追蹤卷積與全連接層的乘加",
                 file="mac_explorer",palette=dict(Input="#83c8fd",CNN="#76dfba",FC="#beabff"),
                 initial="filter",axes=["C","H","W"],groups=groups,nodes=nodes,inputs=["x"],outputs=["fc"],
+                caseStudy=dict(question="這組輸入經過 CNN 和 FC，算出哪兩個分數？",
+                               finding=f"Output 0 = {scores[0]}，Output 1 = {scores[1]}。兩者都是加上偏置後的原始分數。",
+                               evidence="教學資料 · 固定輸入 [2, 4, 4] · NumPy 前向計算",
+                               actions=[dict(label="驗算 Output 0",node="fc",view="walk"),
+                                        dict(label="追查八個輸入特徵",node="flatten",view="walk")]),
                 stats=[[18,"每個卷積輸出的乘積"],[8,"每個 FC 輸出的乘積"]],
                 geometry="卷積張量採 CHW 排列。每次播放完整計算所選的單一輸出。",
                 spotlights=[dict(id="conv",label="CNN"),dict(id="fc",label="FC")],sources=[source])

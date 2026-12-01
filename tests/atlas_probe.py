@@ -14,6 +14,7 @@ from llm_quant_walkthroughs import comparison_weights, decoder, decoder_paramete
 from mac_explorer import spec as mac_example
 from vector_probe import observe_vectors
 from dataflow_probe import observe_dataflow
+from analysis_probe import observe_analysis
 from test_tensor_explorer_routing import CHECK
 
 def observations():
@@ -293,6 +294,7 @@ def observations():
             except ValueError as err:mac["invalid"].append("MAC" in str(err))
         obs["vectors"]=observe_vectors(page,root/"mac.html",example)
         obs["stationary"]=observe_dataflow(page,root,example)
+        obs["case_studies"]=observe_analysis(page,root)
         browser.close()
     return obs
 

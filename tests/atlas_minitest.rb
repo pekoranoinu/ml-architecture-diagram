@@ -16,6 +16,11 @@ class AtlasMinitest < Minitest::Test
     assert_equal({'os'=>36, 'ws'=>36, 'rs'=>4},data.fetch('stationary'))
   end
 
+  def test_case_studies_preserve_the_result_and_comparison
+    assert_equal [9, -29, -29], data['case_studies']['scores']
+    assert_equal [128, 160, 128], data['case_studies']['cache_bytes']
+  end
+
   def test_parallel_vector_schedules
     v=data.fetch('vectors')
     assert_equal [1,1,2,2,1,1,2], %w[conv_split conv_lanewise conv_output conv_spatial fc_split fc_lanewise fc_output].map { |k| v.fetch(k) }

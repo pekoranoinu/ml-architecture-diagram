@@ -32,7 +32,7 @@ function drawWalk(host,node){
  const seqButton=chain?button(links,"▷ Play sequence（連播）","walk-chain"):null;
  for(const id of [...node.parents.filter(id=>nodes.get(id).walk),...children.map(n=>n.id)]){
   const follow=button(links,(children.some(n=>n.id===id)?"→ ":"← ")+titles[nodes.get(id).walk.kind][0]);
-  follow.onclick=()=>{selectNode(id,"operator");const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"});if(!reduced.matches)panel.playWalk()};
+  follow.onclick=()=>{selectNode(id,"operator",true);const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"})};
  }
  const mint="#80efc9",violet="#c0a5ff",amber="#ffcb88",muted="#aac0c4";
  const txt=(p,x,y,str,color="#dfebed",size=15,bold=false,anchor="start")=>S(p,"text",{x,y,fill:color,"font-size":size,"font-weight":bold?700:500,"text-anchor":anchor},str);
@@ -65,7 +65,9 @@ function drawWalk(host,node){
    if(cw>17&&ch>11)txt(g,(c+.5)*cw,(r+.5)*ch+4,value(vals[i]),lit?"#121d22":"#d4dfe2",Math.min(17,cw/2.5,ch*.65),true,"middle");
   }
  }
- let f=0,total=1,timer=0,ready=false,pendingPlay=false,paint,version=0,nextFilter=null;
+ const saved=returnWalk;
+ let f=saved?.frame??0,total=1,timer=0,ready=false,pendingPlay=false,paint,version=0,nextFilter=null;
+ box.captureWalk=()=>ready?{frame:f}:null;
  function stop(){clearTimeout(timer);timer=0;pendingPlay=false;play.textContent="▶ Play（播放）";play.setAttribute("aria-pressed","false")}
  function show(){svg.replaceChildren();paint();step.value=f;step.max=total-1;counter.textContent=(f+1)+" / "+total;prev.disabled=f===0;next.disabled=f===total-1;box.dataset.frame=f}
  function tick(){
@@ -90,6 +92,9 @@ function drawWalk(host,node){
   const k=node.views.find(v=>v.kind==="kernel"),[kh,kw]=k.kernel,H=suffix("H"),W=suffix("W"),C=suffix("C"),oh=axisSize(node,"H"),ow=axisSize(node,"W");
   const channel=select("Input channel（特徵通道）"),filter=select("Output filter（濾波器）");
   cfg.filters.forEach((v,i)=>opt(filter,i,"o = "+v.o));let ww,yy,inPic,outPic,slot,local,offset;
+  filter.selectedIndex=saved?.filter??0;
+  let restoreChannel=saved?.channel;
+  box.captureWalk=()=>ready?{frame:f,filter:filter.selectedIndex,channel:channel.value}:null;
   total=oh*ow;
   function inputImage(){const ch=offset+local,plane=x.subarray?x.subarray(ch*H*W,(ch+1)*H*W):x.slice(ch*H*W,(ch+1)*H*W);
    inPic=cfg.rgb&&channel.value==="rgb"?raster(x,H,W,"80efc9",true):raster(plane,H,W,"80efc9")}
@@ -99,6 +104,7 @@ function drawWalk(host,node){
    slot=rec;[ww,yy]=values;offset=Math.floor(slot.o/(k.weight[0]/k.groups))*k.weight[1];local=0;
    channel.replaceChildren();if(cfg.rgb&&C===3)opt(channel,"rgb","RGB · kernel c = 0");
    for(let c=0;c<k.weight[1];c++)opt(channel,c,"c = "+(offset+c));
+   if(restoreChannel!=null){channel.value=restoreChannel;local=channel.value==="rgb"?0:Number(channel.value);restoreChannel=null}
    inputImage();outPic=raster(yy,oh,ow,"ffcb88");loaded();
   }
   channel.onchange=()=>{local=channel.value==="rgb"?0:Number(channel.value);inputImage();show()};
@@ -187,6 +193,7 @@ function drawWalk(host,node){
  function fail(e){el(box,"p","walk-error","資料載入失敗 · "+e.message);play.disabled=true}
  stop();
  if(kind==="linear")linear();else walkValues(cfg.x).then(kind==="conv"?convolution:flatten).catch(fail);
- if(!reduced.matches&&new URLSearchParams(location.hash.slice(1)).get("view")!=="terms")requestAnimationFrame(()=>{if(box.isConnected&&box.getClientRects().length)start()});
+ const link=new URLSearchParams(location.hash.slice(1));
+ if(!reduced.matches&&link.get("layer")===node.id&&["walk","mac"].includes(link.get("view"))&&link.get("from")!=="case")requestAnimationFrame(()=>{if(box.isConnected&&box.getClientRects().length)start()});
  return box;
 }
