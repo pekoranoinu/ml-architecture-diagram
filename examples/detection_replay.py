@@ -47,7 +47,7 @@ def scene():
             intersection = max(0,min(X,r)-max(x,l))*max(0,min(Y,u)-max(t,y))
             if intersection/(a['w']*a['h']+b['w']*b['h']-intersection+1e-9)>.65:
                 b['state']=i
-    return dict(rows=rows,names=['Circle','Triangle'],side=side,conf=.25,iou=.65,limit=300,anchors=3,rawCount=192,
+    return dict(rows=rows,names=['Circle','Triangle'],headBits=8,side=side,conf=.25,iou=.65,limit=300,anchors=3,rawCount=192,
                 objectness=objectness,candidates=len(rows),kept=sum(v['state']==-1 for v in rows),
                 title='Teaching example（教學數據） · 160 × 160 · 固定輸出張量',
                 photo='data:image/png;base64,'+b64encode(buf.getvalue()).decode())
@@ -55,7 +55,7 @@ def scene():
 
 def render(destination):
     templates=Path(__file__).resolve().parents[1]/'templates'
-    css='\n'.join((templates/p).read_text(encoding='utf-8') for p in ('tensor-dataflow.css','detection-replay.css'))
-    js=(templates/'detection-replay.js').read_text(encoding='utf-8')
+    css='\n'.join((templates/p).read_text(encoding='utf-8') for p in ('tensor-dataflow.css','detection-replay.css','head-words.css'))
+    js='\n'.join((templates/p).read_text(encoding='utf-8') for p in ('head-words.js','detection-replay.js'))
     payload=json.dumps(scene(),ensure_ascii=False).replace('<',r'\u003c')
     destination.write_text(f'''<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detection Head → NMS</title><style>*{{box-sizing:border-box}}body{{background:#080b10;color:#e6f4f8;margin:0 auto;max-width:1350px;padding:12px;font:16px Arial,sans-serif}}a{{color:#a5edda}}{css}</style><a href="index.html">← Model Gallery</a><main id="replay"></main><script>{js}\ndrawDetectionReplay(document.querySelector('main'),{payload});</script></html>''',encoding='utf-8')

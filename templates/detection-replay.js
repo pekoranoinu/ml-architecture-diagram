@@ -15,7 +15,8 @@ function drawDetectionReplay(host,scene){
  const stage=add(main,"figure","nm-stage"),photoBox=add(stage,"div","nm-photo");const img=add(photoBox,"img");img.src=photo;img.alt=scene.title;
  const over=svg(photoBox,"svg",{viewBox:"0 0 "+side+" "+side,role:"img","aria-label":"解碼框、交集與最後輸出框"});const cap=add(stage,"figcaption");
  const story=add(main,"section","nm-explain"),h=add(story,"h4"),body=add(story,"p"),math=add(story,"div","nm-math"),more=add(story,"p"),identity=add(story,"div","nm-identity");
- const layout=add(story,"section","nm-layout"),layoutHead=add(layout,"strong"),groups=add(layout,"div","nm-groups"),fields=add(layout,"div","nm-fields"),readout=add(layout,"output","nm-readout");
+ const layout=add(story,"section","nm-layout"),layoutHead=add(layout,"strong"),groups=add(layout,"div","nm-groups"),readout=add(layout,"output","nm-readout");
+ const wordHost=add(host,"section","");
  const controls=add(host,"div","nm-bar"),play=button(controls,"▶ Play（播放）",()=>timer?stop():start());button(controls,"‹ 上一步",()=>seek(phase-1));button(controls,"下一步 ›",()=>seek(phase+1));
  const round=add(add(controls,"label","","NMS round（保留框 A） "),"select","nm-round"),compare=add(add(controls,"label","","Candidate（比較框 B） "),"select","nm-compare");
  const finalGo=scene.onOutput?button(controls,"Inference Replay（查看輸出框） ↗",()=>scene.onOutput(rows[target])):null;
@@ -65,14 +66,13 @@ function drawDetectionReplay(host,scene){
    ["原圖疊上全部 "+keep.length+" 個保留框。金色標出目前選取的輸出，可點其他框線檢查。","[x₁, y₁, x₂, y₂, score, class] = ["+fmtBox(rows[target])+", "+fmt(rows[target].row[4],5)+", "+rows[target].cls+"]","輸出 #"+rows[target].flat+" · "+names[rows[target].cls]+"。座標單位是 "+side+" × "+side+" 模型輸入平面上的像素。"]
   ];
   [body.textContent,math.textContent,more.textContent]=docs[phase];
-  groups.replaceChildren();fields.replaceChildren();readout.textContent="";
+  groups.replaceChildren();wordHost.hidden=phase>=4;readout.textContent="";
   if(phase<4){
    layoutHead.textContent="Channel layout（輸出通道配置）";
    for(let a=0;a<scene.anchors;a++)add(groups,"span",a===v.a?"selected":"","Anchor "+a+" · "+a*no+"–"+((a+1)*no-1));
-   const labels=["tx","ty","tw","th","Obj",...names],selectedField=phase===3?5+v.cls:phase===2?2:0,buttons=[];
-   function inspect(f){buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===f)));readout.textContent="C = "+v.a+" × "+no+" + "+f+" = "+(v.a*no+f)+"　·　"+labels[f]+"　·　q = "+v.q[f]+" → z = "+fmt(v.z[f],4)+" → sigmoid(z) = "+fmt(v.p[f],5)}
-   for(const [i,label] of labels.entries()){const b=button(fields,i<5?label:String(i-5),()=>inspect(i));b.className=i<4?"nm-coordinate":i===4?"nm-object":"nm-class";b.setAttribute("aria-label","Field "+i+" "+label);b.title=label+" · Channel "+(v.a*no+i);buttons.push(b)}
-   inspect(selectedField)
+   const fieldNames=["tx","ty","tw","th","Objectness",...names],selectedField=phase===3?5+v.cls:phase===2?2:0;
+   function showField(rec,f){readout.textContent="C = "+(rec.a*no+f)+" · "+fieldNames[f]+" · q = "+rec.q[f]+" → z = "+fmt(rec.z[f],4)+" → sigmoid(z) = "+fmt(rec.p[f],5)}
+   drawHeadWords(wordHost,{vectors:[v],selected:v,fieldNames,bits:scene.headBits,field:selectedField,onPick:showField});showField(v,selectedField);
   }else{
    layoutHead.textContent=phase===7?"Detection（輸出列）":"NMS round（本輪候選數）";
    if(phase===7){const v=rows[target];for(const [i,k] of ["x₁","y₁","x₂","y₂","score","class"].entries()){const cell=add(groups,"span");add(cell,"small","",k);add(cell,"b","",i===5?names[v.cls]:fmt(v.row[i],i===4?5:1))}}

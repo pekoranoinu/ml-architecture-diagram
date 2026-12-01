@@ -364,7 +364,7 @@ function openLinkedLayer(){
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
  const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=["vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
+ const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
  if(mac?.closest?.("details"))mac.closest("details").open=true;
  (vector||walk||mac||$("signature")).scrollIntoView();

@@ -31,6 +31,8 @@ Follow a single forward pass through [Filter Sweep](https://pekoranoinu.github.i
 
 [Compare whole-map convolution dataflows](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=dataflow) and [follow a detection head through class-aware NMS](https://pekoranoinu.github.io/ml-architecture-diagram/detection_replay.html). The detection example uses a reproducible teaching tensor and displays the ranked candidate pair, intersection, decision, and final boxes on the same image.
 
+[Replay three synchronized PE arrays](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=pe). Pick a PE to highlight its activation and output on the complete feature maps. The detection replay includes a field table with CHW indices, candidate indices, signed storage bits and per-channel fractional precision.
+
 After changing the models or renderer, regenerate the nine example pages, thumbnails and gallery index from the repository root:
 
 ```sh

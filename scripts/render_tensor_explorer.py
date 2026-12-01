@@ -94,6 +94,7 @@ def render(source, destination):
         if any(n.get("walk", {}).get("kind") in ("conv","linear") for n in nodes.values()):
             asset += "\n" + (templates / f"tensor-vector.{ext}").read_text(encoding="utf-8")
             asset += "\n" + (templates / f"tensor-dataflow.{ext}").read_text(encoding="utf-8")
+            asset += "\n" + (templates / f"tensor-pe.{ext}").read_text(encoding="utf-8")
         template = template.replace(f"__WALK_{ext.upper()}__", asset)
     has_mac = any("mac" in n for n in nodes.values())
     for ext in ("css", "js"):

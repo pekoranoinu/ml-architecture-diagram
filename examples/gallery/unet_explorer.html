@@ -1170,26 +1170,31 @@ function showOperator(){
  const hasVector=n.walk&&["conv","linear"].includes(n.walk.kind);
  const tabs=hasVector?part(host,"nav","vec-tabs"):null;
  const flow=n.walk?.kind==="conv"?drawDataflow(host,n):null;
+ const array=flow?drawPEArray(host,n):null;
  const vector=hasVector?drawVector(host,n):null;
  const walk=n.walk?drawWalk(host,n):null;
  if(tabs){
   tabs.setAttribute("aria-label","計算動畫");
   const vb=ui("button",tabs,"Vector MAC（向量乘加）"),wb=ui("button",tabs,n.walk.kind==="conv"?"Filter Sweep（空間掃描）":"Matrix View（矩陣全圖）");
   const fb=flow?ui("button",tabs,"Convolution Dataflow（卷積資料流）"):null;
-  if(fb)tabs.prepend(fb);
+  const ab=array?ui("button",tabs,"PE Array（三種排程並排）"):null;
+  if(fb)tabs.prepend(ab,fb);
   function choose(which,animate){
    if(flow){flow.hidden=which!==flow;flow.pauseFlow();fb.setAttribute("aria-pressed",String(which===flow))}
    vector.hidden=which!==vector;walk.hidden=which!==walk;vb.setAttribute("aria-pressed",String(which===vector));wb.setAttribute("aria-pressed",String(which===walk));
    vector.pauseVector();walk.pauseWalk();
-   if(which===flow)flow.prepareFlow(animate);
+   if(array){array.hidden=which!==array;array.pausePE();ab.setAttribute("aria-pressed",String(which===array))}
+   if(which===array&&array)array.preparePE(animate);
+   else if(which===flow)flow.prepareFlow(animate);
    else if(which===vector){vector.prepareVector();if(animate)vector.playVector()}
    else if(animate)walk.playWalk();
   }
+  if(ab){ab.onclick=()=>choose(array,!reduced.matches);array.showPE=()=>choose(array,!reduced.matches)}
   if(fb){fb.onclick=()=>choose(flow,!reduced.matches);flow.showFlow=()=>choose(flow,false)}
   vb.onclick=()=>choose(vector,!reduced.matches);wb.onclick=()=>choose(walk,!reduced.matches);
   walk.showWalk=()=>choose(walk,false);vector.showVector=()=>choose(vector,false);
   const view=new URLSearchParams(location.hash.slice(1)).get("view");
-  choose(["walk","mac","terms"].includes(view)?walk:view==="lanes"?vector:flow||vector,!reduced.matches&&view!=="terms");
+  choose(["walk","mac","terms"].includes(view)?walk:view==="lanes"?vector:(["dataflow","vector"].includes(view)?flow:array)||vector,!reduced.matches&&view!=="terms");
  }
  let scalarHost=host;
  if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}
@@ -1998,7 +2003,7 @@ function openLinkedLayer(){
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
  const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=["vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
+ const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".df-panel:not([hidden]),.vector-panel:not([hidden])");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
  if(mac?.closest?.("details"))mac.closest("details").open=true;
  (vector||walk||mac||$("signature")).scrollIntoView();

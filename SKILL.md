@@ -547,6 +547,10 @@ Do not:
 
 ## 17. Spatial dataflow and detection replay
 
+Use the PE Array view to compare stationary mappings. Synchronize three equal-size arrays on one operator, image, output channel and spatial tile. For every active PE, show its output address, register contents, operands, partial sum and transfer direction. Link selection to the full input and output maps. Validate coverage, neighboring send/receive values, and final results. Identify measured RTL traces separately from logical schedule simulations.
+
+Use a full-width field table for detection heads. Record the storage word size and signed representation from the head specification. For each captured value include its anchor and field indices, CHW address, decoded candidate index, element offset, decimal integer, complete binary word, fractional precision and decoded value. When all anchors at a location are captured, support expanding them into the same table.
+
 For Conv2d with captured operands, use the full input map, kernel, input patch, and output map as the initial operator view. Compare output stationary, weight stationary, and row stationary schedules on the same operands. Label index order, stride, dilation, all padding edges, and boundary values. Explain the displayed address and partial sum with numbers from the active frame. Use recorded postprocessing parameters when the output includes quantization or a spiking activation.
 
 For an anchor-based detector, connect a selected head channel and grid cell to the decoded candidate, confidence rank, actual NMS decisions, and final image coordinates. Capture the pre-NMS candidate list, suppression lineage, and retained indices at the source thresholds. Follow the adapter contract and working examples in [operator views](references/operator-views.md).
