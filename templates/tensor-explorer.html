@@ -32,6 +32,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;pa
 .residual-flow{display:block;width:100%;max-width:405px;height:105px;margin:10px auto 0}.branch-chain{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}.branch-chain button{font-size:11px;padding:3px 6px}.operand.active-source{background:linear-gradient(90deg,#ffffff06,transparent);box-shadow:inset 2px 0 var(--branch)}
 .family-view{margin:0 0 18px;border:1px solid #39505f;border-radius:12px;background:#112030;overflow:hidden}.family-tabs{padding:9px 13px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #314654}.family-tabs button{font-size:13px}.family-tabs button[aria-pressed=true]{color:#c8ffed;border-color:#498779;background:#193c38}.family-body{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.family-figure{display:grid;align-content:center;background:radial-gradient(ellipse at center,#203b4d95,transparent 80%),radial-gradient(circle,#83a4c325 1px,transparent 1px);background-size:auto,16px 16px;padding:10px 15px}.family-figure svg{display:block;width:100%;max-height:290px}.family-details{padding:14px 19px;border-left:1px solid #304452}.lab-facts{display:grid;grid-template-columns:minmax(92px,.8fr) minmax(0,1.2fr);gap:5px 12px;margin:0 0 12px}.lab-facts dt{color:#9fb7cb;font-size:12px}.lab-facts dd{color:#e4f2f1;font:13px/1.5 var(--mono);margin:0;overflow-wrap:anywhere}.lab-control{display:flex;align-items:center;gap:9px;font-size:12px;color:#bed0df;margin-top:6px;flex-wrap:wrap}.lab-control input{flex:1;min-width:60px;max-width:240px;accent-color:#77d8c2}.lab-control output{min-width:26px;color:#9ce8d6;font:13px var(--mono)}.lab-control select{padding:3px 6px}.lab-report{font:13px/1.6 var(--mono);color:#c9e9e1;margin:9px 0 0;overflow-wrap:anywhere}.family-links{display:flex;gap:5px;flex-wrap:wrap}.family-links button{font-size:12px}.family-body svg [role=button]:focus-visible{outline:2px solid #bdf3df}@media(max-width:680px){.family-body{grid-template-columns:1fr}.family-details{border-left:0;border-top:1px solid #304452}.family-figure svg{max-height:205px}}
 __TENSOR_STUDIO_CSS__
+__MAC_CSS__
 </style></head><body>
 <div class="nav"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2 9 13-7 13 7-13 7z M2 15l13 7 13-7 M2 21l13 7 13-7"/></svg><strong>Model Atlas</strong><label><span>Layer（層）</span> <select id="jump" aria-label="跳至 Layer"></select></label>
 <div id="appearance" role="group" aria-label="外觀模式">
@@ -346,6 +347,7 @@ for(const g of M.groups){const opt=ui("option",$("stages"),g.label);opt.value=g.
 $("geometry").textContent=M.geometry||"影像張量的面寬與面高對應 W、H，疊層厚度對應 C。尺寸採壓縮比例，請以標示數值為準。";
 for(const s of M.sources){const li=ui("li",$("sources"));if(/^https:\/\//.test(s)){const a=ui("a",li,s);a.href=s}else li.textContent=s}
 __TENSOR_MOTION_JS__
+__MAC_JS__
 __TENSOR_OPERATOR_JS__
 __ATLAS_FORMULA__
 __ATLAS_DIAGNOSTICS__
@@ -355,7 +357,16 @@ __TENSOR_STUDIO_JS__
 for(const item of M.spotlights||[]){const id=typeof item==="string"?item:item.id,n=nodes.get(id);if(n){const b=ui("button",$("shortcuts"),(item.label||n.label)+"  #"+id+"  ↗");b.onclick=()=>{selectNode(id,"operator");if(item.view)document.querySelector('.family-tabs [data-kind="'+item.view+'"]')?.click();focusOperator()}}}
 for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>appearance.choose(button.dataset.mode);
 appearance.apply();
-const entryLayer=new URLSearchParams(location.hash.slice(1)).get("layer");
-if(nodes.has(entryLayer)){selectNode(entryLayer,"operator");$("signature").scrollIntoView()}else draw();
+function openLinkedLayer(){
+ const query=new URLSearchParams(location.hash.slice(1)),layer=query.get("layer");
+ if(!nodes.has(layer))return false;
+ selectNode(layer,"operator");
+ const mac=query.get("view")==="mac"&&$("micro").querySelector(".mac-panel");
+ (mac||$("signature")).scrollIntoView();
+ if(mac&&!reduced.matches)mac.querySelector(".mac-play").click();
+ return true;
+}
+if(!openLinkedLayer())draw();
+addEventListener("hashchange",()=>{if(!openLinkedLayer()&&!location.hash)setMode("all")});
 queueMotion();
 </script></body></html>

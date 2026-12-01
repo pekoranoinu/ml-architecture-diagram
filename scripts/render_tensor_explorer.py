@@ -88,6 +88,10 @@ def render(source, destination):
     template = template.replace("__TENSOR_MOTION_JS__", (templates / "tensor-motion.js").read_text(encoding="utf-8"))
     template = template.replace("__TENSOR_OPERATOR_JS__", (templates / "tensor-operator.js").read_text(encoding="utf-8"))
     template = template.replace("__TENSOR_FAMILIES_JS__", (templates / "tensor-families.js").read_text(encoding="utf-8"))
+    has_mac = any("mac" in n for n in nodes.values())
+    for ext in ("css", "js"):
+        asset = (templates / f"tensor-mac.{ext}").read_text(encoding="utf-8") if has_mac else ""
+        template = template.replace(f"__MAC_{ext.upper()}__", asset)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(template.replace("__MODEL_JSON__", payload), encoding="utf-8")
 

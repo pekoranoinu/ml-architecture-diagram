@@ -13,6 +13,21 @@ Read the operator implementation, initialization, active configuration and input
 | Graph message passing | Keep feature, edge_index and any edge weights/attributes as separate structural inputs. A model graph contains operations. The separate data graph lives in top-level graphs with labels, normalized [x,y] positions and directed [source,target] edges. Attach `kind: graph` with graph ID, reduce, update rule, optional initial target index and optional recorded aggregate/output feature vectors per target. `graphGlyph` on a node reuses that data graph in the overview. Materialize actual self-loops, duplicate edges and edge direction where relevant. Record degree normalization for GCN, target-neighborhood softmax for GAT, root projection for GraphSAGE, and the scope of readout. Use the captured graph or label a teaching example. |
 | Other or custom modules | Use named axes and the actual stage DAG for parallel or recurrent structures. Attach `kind: pipeline` with stages [operation, tensor shape] and facts [label,value] for a source-verified sequence. Use per-node steps and formulas for norms, embeddings, RNN/LSTM gates, diffusion steps, MoE dispatch/combine or custom operators. For multiple branches show connections in the stage instead of forcing a sequential schematic. |
 
+## Frame-by-frame multiply–accumulate
+
+Attach `mac` directly to the layer node. Each trace records **one output** from one example input. Start the accumulator with that output's bias (zero when absent), and provide the preactivation from the forward pass as `expected`. Optional `after` text describes a verified downstream activation, spike count or requantization. The HTML embeds the values and works offline.
+
+- **Conv2d** uses `kind: "conv2d"` and the layer's kernel view with OIHW weights. Supply `out` and `at: [y, x]` in **output** coordinates. Flatten both `activation` and `weight` in local input channel, kernel row, kernel column order. For groups, slice the activation channels for the output's group. Apply the layer's stride, dilation and actual padding rule when capturing the window.
+- **Fully Connected** uses `kind: "linear"`, `inputAxis` and `outputAxis`. Supply the input feature vector and the full weight row for output `out`. When multiple inputs or output positions are possible, describe the fixed example, batch or token in `source`.
+
+For example, a node with three input features and one output can declare:
+
+```json
+{"mac":{"kind":"linear","source":"Teaching example, input 0","inputAxis":"F","outputAxis":"O","traces":[{"out":0,"activation":[2,-1,3],"weight":[4,2,-1],"bias":1,"expected":4}]}}
+```
+
+[The runnable CNN → FC example](../examples/mac_explorer.py) builds both trace types from the same NumPy forward pass. Open a rendered layer with `#layer=NODE_ID&view=mac`. Play or scrub to inspect one pair at a time. Grid coordinates are zero-based.
+
 ## Minimal declarations
 
 ```json

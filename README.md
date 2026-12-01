@@ -25,10 +25,12 @@ Explore the [live gallery](https://pekoranoinu.github.io/ml-architecture-diagram
 
 Every push runs the Ruby Minitest suite and rebuilds the interactive pages and thumbnails from the model definitions. A passing build of the current `main` revision publishes the gallery to GitHub Pages. Follow [workflow runs](https://github.com/pekoranoinu/ml-architecture-diagram/actions/workflows/gallery.yml) for test and deployment results.
 
-After changing the models or renderer, regenerate all eight example pages, thumbnails and the gallery index from the repository root:
+The [CNN](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=conv&view=mac) and [Fully Connected](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#layer=fc&view=mac) examples highlight one activation and its matching weight per frame. Choose an output, scrub the dot product, or jump to its final sum. The two layers share one numerical forward pass.
+
+After changing the models or renderer, regenerate the nine example pages, thumbnails and gallery index from the repository root:
 
 ```sh
-python -m pip install playwright pillow
+python -m pip install playwright pillow numpy
 python -m playwright install chromium
 python scripts/refresh_gallery.py
 ```

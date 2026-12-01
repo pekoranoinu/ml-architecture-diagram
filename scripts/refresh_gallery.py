@@ -18,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
 sys.path.insert(0, str(EXAMPLES))
 from graphsage_explorer import spec as graphsage_spec
+from mac_explorer import spec as mac_spec
 
 CARDS = [
+    ('mac','CNN & Fully Connected（逐幀乘加）','一幀對應一對 Activation 與 Weight。追蹤乘積如何加到目前的和，再切換輸出座標或神經元。','X [2, 4, 4]','Scores [2]','conv','Convolution（卷積）','#73ebc3'),
     ('unet','U-Net（影像分割）','解碼階段的 Concat（拼接）將 32 ch（66.7%）與 16 ch（33.3%）合為 48 ch。拖動 Channel Index（通道索引），查看每個輸出通道對應的輸入位置。','[1, 3, 64, 64]','[1, 3, 64, 64]','cat2','Skip Concat（跳接拼接）','#78dcc3'),
     ('causal_decoder','Causal Decoder LLM（因果解碼語言模型）','追蹤四個 Query Head（查詢頭）如何共享兩個 KV Head（鍵值頭），再逐步增加 KV Cache（鍵值快取）。','Token IDs [1, 4]','Logits [1, 4, 32] + K, V','gqa','Grouped-Query Attention（群組查詢注意力）','#8ecbff'),
     ('quantization','Weight Quantization（權重量化）','在同一份權重上切換八種方法，檢視公式代入、Weight Distribution（權重分布）、Channel RMSE（逐通道誤差）與打包容量。','FP32 [4, 8]','8 × MSE（均方誤差）','fp4','FP4 Diagnostics（浮點量化分析）','#f5a8c7'),
@@ -36,12 +38,14 @@ def gloss(text):
 
 
 def capture(page, key, node):
-    target = {"unet": ".signal-stage", "quantization": ".diagnostic-grid",
+    target = {"mac": ".mac-panel", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
               "causal_decoder": ".family-figure", "graphsage": ".family-figure",
               "lif": ".family-figure"}.get(key, "#scroll")
     if target != "#scroll":
         page.evaluate("id=>selectNode(id,'operator')", node)
-    if key == "unet":
+    if key == "mac":
+        page.locator(".mac-step").fill("6")
+    elif key == "unet":
         page.locator(".allocation-key button").nth(1).click()
         page.locator(".signal-time").fill("67")
     elif key == "causal_decoder":
@@ -60,6 +64,8 @@ def capture(page, key, node):
 def build(destination):
     sections = []
     with TemporaryDirectory() as tmp, sync_playwright() as playwright:
+        mac = Path(tmp) / "mac.json"
+        mac.write_text(json.dumps(mac_spec(), ensure_ascii=False), encoding="utf-8")
         sage = Path(tmp) / "graphsage.json"
         sage.write_text(json.dumps(graphsage_spec(), ensure_ascii=False), encoding="utf-8")
         channel = os.getenv("ATLAS_BROWSER_CHANNEL", "msedge" if os.name == "nt" else "chromium")
@@ -68,18 +74,19 @@ def build(destination):
                                 reduced_motion="reduce", color_scheme="dark")
         for key, name, detail, src, dst, node, action, accent in CARDS:
             path = key + "_explorer.html"
-            source = {"graphsage": sage, "lif": EXAMPLES / "lif_cell.json"}.get(key, EXAMPLES / (key + "_explorer.json"))
+            source = {"graphsage": sage, "mac": mac, "lif": EXAMPLES / "lif_cell.json"}.get(key, EXAMPLES / (key + "_explorer.json"))
             render(source, destination / path)
             page.goto((destination / path).as_uri())
             thumbnail = capture(page, key, node)
-            extras = {"causal_decoder": [("cache_k", "KV Cache（鍵值快取）"), ("res1", "Residual Add（殘差相加）")],
+            extras = {"mac": [("fc", "Fully Connected（全連接）")], "causal_decoder": [("cache_k", "KV Cache（鍵值快取）"), ("res1", "Residual Add（殘差相加）")],
                       "quantization": [("ternary", "Ternary（三值量化）")]}.get(key, [])
-            links = "".join(f'<a href="{path}#layer={layer}">{gloss(label)} →</a>' for layer, label in extras)
+            view = "&amp;view=mac" if key == "mac" else ""
+            links = "".join(f'<a href="{path}#layer={layer}{view}">{gloss(label)} →</a>' for layer, label in extras)
             sections.append(f"""<article style="--tone:{accent}">
   <a class="preview" href="{path}" aria-label="開啟{name}全圖"><img alt="{name}的計算圖預覽" src="data:image/webp;base64,{thumbnail}"></a>
   <div class="copy"><h2><a href="{path}">{gloss(name)}</a></h2><p>{gloss(detail)}</p>
   <dl><div><dt>Input</dt><dd>{gloss(src)}</dd></div><div><dt>Output</dt><dd>{gloss(dst)}</dd></div></dl>
-  <footer><a class="open" href="{path}">Open Model <small class="term-gloss">（全圖）</small> <span>↗</span></a><a href="{path}#layer={node}">{gloss(action)} →</a>{links}</footer></div></article>""")
+  <footer><a class="open" href="{path}">Open Model <small class="term-gloss">（全圖）</small> <span>↗</span></a><a href="{path}#layer={node}{view}">{gloss(action)} →</a>{links}</footer></div></article>""")
         browser.close()
     clips = [("signal-flow.webp", "觀看分支追蹤"), ("llm-quantization-walkthrough.webp", "觀看量化示範")]
     clip_links = "　".join(f'<a href="{file}">{label} ↗</a>' for file, label in clips if (destination / file).is_file())

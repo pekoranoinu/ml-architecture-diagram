@@ -12,6 +12,18 @@ class AtlasMinitest < Minitest::Test
   end
   def data = self.class.probe
 
+  def test_scalar_mac_frames
+    mac=data.fetch('mac')
+    assert_equal 160,mac['frames']
+    assert_equal [10,13,5,17,12,3,3,-6],mac['totals']['conv']
+    assert_equal [9,-29],mac['totals']['fc']
+    assert_equal '7 / 8',mac['previous']
+    assert_equal '-29',mac['replayed']
+    assert_equal '1 / 8',mac['reset']
+    assert_equal [true,true,true],mac['fits']
+    assert_equal [true,true,true],mac['invalid']
+  end
+
   def test_renderer_and_navigation
     assert_empty data['errors']
     assert_operator data['operators'], :>=, 80

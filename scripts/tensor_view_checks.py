@@ -1,5 +1,5 @@
 """Validate optional operator views against the same graph used for rendering."""
-from math import isfinite
+from math import isclose, isfinite
 
 def validate_views(model, nodes):
     def integer(x):
@@ -129,4 +129,40 @@ def validate_views(model, nodes):
                 require(v.get("stages") and all(len(s)==2 for s in v["stages"]) and isinstance(v.get("facts"),list), "supply labeled stages, dimensions and facts")
             else:
                 raise ValueError(f"{n['id']}: unknown operator view {kind}")
-
+        if "mac" in n:
+            mac = n["mac"]
+            def check(ok, why):
+                if not ok:
+                    raise ValueError(f"{n['id']} / MAC: {why}")
+            check(isinstance(mac, dict) and mac.get("kind") in ("conv2d", "linear") and
+                  isinstance(mac.get("source"), str) and mac["source"].strip(), "supply operator kind and data source")
+            check(len(n["parents"]) == 1, "supply one activation input")
+            parent = nodes[n["parents"][0]]
+            conv = mac["kind"] == "conv2d"
+            inputs = extent(parent, "C" if conv else mac.get("inputAxis"))
+            outputs = extent(n, "C" if conv else mac.get("outputAxis"))
+            check(integer(inputs) and integer(outputs), "captured feature axes need concrete extents")
+            terms = inputs
+            if conv:
+                k = next((v for v in n.get("views", []) if v["kind"]=="kernel" and "weight" in v), None)
+                check(k is not None and k["weight"][1]*k["groups"]==inputs, "supply matching convolution kernel and groups")
+                terms = k["weight"][1]*k["kernel"][0]*k["kernel"][1]
+            traces = mac.get("traces")
+            check(isinstance(traces,list) and traces, "supply recorded scalar outputs")
+            for trace in traces:
+                check(isinstance(trace,dict) and type(trace.get("out")) is int and 0<=trace["out"]<outputs, "output index outside layer")
+                if conv:
+                    where = trace.get("at")
+                    check(vector(where,2,0) and all(integer(extent(n,axis)) and pos<extent(n,axis)
+                          for axis,pos in zip(("H","W"),where)), "output coordinate outside feature map")
+                for key in ("activation","weight"):
+                    values = trace.get(key)
+                    check(isinstance(values,list) and len(values)==terms and all(number(x) for x in values), f"{key} must cover every term")
+                check(number(trace.get("bias")) and number(trace.get("expected")), "supply bias and recorded preactivation")
+                total = trace["bias"]
+                for x,w in zip(trace["activation"],trace["weight"]):
+                    total += x*w
+                expected = trace["expected"]
+                exact = type(total) is int and type(expected) is int
+                check(total == expected if exact else isclose(total, expected, rel_tol=1e-6, abs_tol=1e-8),
+                      "bias + dot product differs from recorded preactivation")

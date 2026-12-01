@@ -192,6 +192,7 @@ b,strong{font-weight:700}
 
 
 
+
 </style></head><body>
 <div class="nav"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2 9 13-7 13 7-13 7z M2 15l13 7 13-7 M2 21l13 7 13-7"/></svg><strong>Model Atlas</strong><label><span>Layer（層）</span> <select id="jump" aria-label="跳至 Layer"></select></label>
 <div id="appearance" role="group" aria-label="外觀模式">
@@ -1104,6 +1105,7 @@ function createSignalView(host,n,parents,choose,bookmark,sizes,resultSize,ranges
  sync();return state;
 }
 
+
 let selectedStep=0,elementIndex=0;
 const opTrail=[];
 const axisSize=(n,k)=>n.shape[axes(n).indexOf(k)];
@@ -1163,6 +1165,7 @@ function showOperator(){
   const digits=percent>0&&percent<.1?"<0.1":percent>99.9&&percent<100?">99.9":Number(percent.toFixed(1));
   return label+" · "+digits+"%";
  });
+ const mac=n.mac?drawMac(host,n):null;
  const analysis=part(host,"div","operator-analysis");
  compareAxes(analysis,n,parents);
  part(analysis,"section","formula-card");displayFormula(operatorFormula(n,n.views?.[0],selectedStep));
@@ -1229,7 +1232,7 @@ function showOperator(){
  }
  host.append(analysis);
  const sectionNav=part(head,"nav","op-sections");sectionNav.setAttribute("aria-label","算子檢視位置");
- for(const [label,section] of [["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
+ for(const [label,section] of [["MAC（逐項乘加）",mac],["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
   if(!section||section.hidden)continue;
   const jump=ui("button",sectionNav,label);jump.onclick=()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"})};
  }
@@ -1956,7 +1959,16 @@ scene.onkeydown=e=>{
 for(const item of M.spotlights||[]){const id=typeof item==="string"?item:item.id,n=nodes.get(id);if(n){const b=ui("button",$("shortcuts"),(item.label||n.label)+"  #"+id+"  ↗");b.onclick=()=>{selectNode(id,"operator");if(item.view)document.querySelector('.family-tabs [data-kind="'+item.view+'"]')?.click();focusOperator()}}}
 for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>appearance.choose(button.dataset.mode);
 appearance.apply();
-const entryLayer=new URLSearchParams(location.hash.slice(1)).get("layer");
-if(nodes.has(entryLayer)){selectNode(entryLayer,"operator");$("signature").scrollIntoView()}else draw();
+function openLinkedLayer(){
+ const query=new URLSearchParams(location.hash.slice(1)),layer=query.get("layer");
+ if(!nodes.has(layer))return false;
+ selectNode(layer,"operator");
+ const mac=query.get("view")==="mac"&&$("micro").querySelector(".mac-panel");
+ (mac||$("signature")).scrollIntoView();
+ if(mac&&!reduced.matches)mac.querySelector(".mac-play").click();
+ return true;
+}
+if(!openLinkedLayer())draw();
+addEventListener("hashchange",()=>{if(!openLinkedLayer()&&!location.hash)setMode("all")});
 queueMotion();
 </script></body></html>

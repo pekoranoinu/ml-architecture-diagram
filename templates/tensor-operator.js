@@ -57,6 +57,7 @@ function showOperator(){
   const digits=percent>0&&percent<.1?"<0.1":percent>99.9&&percent<100?">99.9":Number(percent.toFixed(1));
   return label+" · "+digits+"%";
  });
+ const mac=n.mac?drawMac(host,n):null;
  const analysis=part(host,"div","operator-analysis");
  compareAxes(analysis,n,parents);
  part(analysis,"section","formula-card");displayFormula(operatorFormula(n,n.views?.[0],selectedStep));
@@ -123,7 +124,7 @@ function showOperator(){
  }
  host.append(analysis);
  const sectionNav=part(head,"nav","op-sections");sectionNav.setAttribute("aria-label","算子檢視位置");
- for(const [label,section] of [["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
+ for(const [label,section] of [["MAC（逐項乘加）",mac],["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
   if(!section||section.hidden)continue;
   const jump=ui("button",sectionNav,label);jump.onclick=()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"})};
  }

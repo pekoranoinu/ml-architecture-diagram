@@ -11,6 +11,7 @@ sys.path[:0]=[str(ROOT/"scripts"),str(ROOT/"examples")]
 from render_tensor_explorer import render
 from tensor_view_checks import validate_views
 from llm_quant_walkthroughs import comparison_weights, decoder, decoder_parameters, quantize, SCHEMES
+from mac_explorer import spec as mac_example
 from test_tensor_explorer_routing import CHECK
 
 def observations():
@@ -21,6 +22,9 @@ def observations():
         for name in names:
             source=ROOT/"examples"/("lif_cell.json" if name=="lif" else name+"_explorer.json")
             render(source,root/(name+".html"))
+        example=mac_example()
+        (root/"mac.json").write_text(json.dumps(example),encoding="utf8")
+        render(root/"mac.json",root/"mac.html")
         browser=w.chromium.launch(channel=os.environ.get("ATLAS_BROWSER_CHANNEL","msedge" if os.name=="nt" else "chromium"))
         page=browser.new_page(offline=True,reduced_motion="reduce",color_scheme="dark")
         page.on("pageerror",lambda err:obs["errors"].append(str(err)))
@@ -224,6 +228,51 @@ def observations():
         for width in (320,360,390,1280):
             page.set_viewport_size({"width":width,"height":844})
             motion["fits"].append(page.locator(".signal-stage").evaluate("""s=>{const box=s.getBoundingClientRect();return [...s.querySelectorAll('.signal-controls>*')].filter(e=>!e.hidden).every(e=>{const b=e.getBoundingClientRect();return b.left>=box.left-1&&b.right<=box.right+1})&&document.documentElement.scrollWidth<=innerWidth+1}"""))
+        mac=obs["mac"]={"totals":{},"frames":0,"fits":[],"invalid":[]}
+        for node in (n for n in example["nodes"] if "mac" in n):
+            url=(root/"mac.html").as_uri()+"#layer="+node["id"]+"&view=mac"
+            page.goto(url)
+            page.wait_for_function("id=>nid===id",arg=node["id"])
+            assert page.locator(".mac-play").get_attribute("aria-pressed")=="false"
+            totals=[]
+            for index,trace in enumerate(node["mac"]["traces"]):
+                page.locator(".mac-trace").select_option(str(index))
+                frames=page.evaluate("""()=>{const q=s=>document.querySelector(s),slider=q('.mac-step');
+                    return Array.from({length:Number(slider.max)},(_,i)=>{
+                      slider.value=i+1;slider.dispatchEvent(new Event('input'));
+                      return [...document.querySelectorAll('.mac-cell[data-state=current]')].map(e=>Number(e.textContent))
+                        .concat([q('.mac-product').textContent,Number(q('.mac-sum').textContent),q('.mac-counter').textContent]);
+                    })}""")
+                running=trace["bias"]
+                for i,(a,w) in enumerate(zip(trace["activation"],trace["weight"])):
+                    running+=a*w
+                    rhs=f"({w})" if w<0 else str(w)
+                    assert frames[i]==[a,w,f"{a} × {rhs} = {a*w}",running,f"{i+1} / {len(frames)}"],(node["id"],index,i)
+                assert running==trace["expected"]
+                totals.append(running)
+                mac["frames"]+=len(frames)
+            mac["totals"][node["id"]]=totals
+        assert page.locator(".mac-last").is_disabled()
+        page.locator(".mac-prev").click()
+        mac["previous"]=page.locator(".mac-counter").inner_text()
+        page.locator(".mac-next").click()
+        page.locator(".mac-rate").select_option("4")
+        page.locator(".mac-play").click()
+        page.wait_for_function("document.querySelector('.mac-step').value==='8' && document.querySelector('.mac-play').getAttribute('aria-pressed')==='false'")
+        mac["replayed"]=page.locator(".mac-sum").inner_text()
+        page.locator(".mac-trace").select_option("0")
+        mac["reset"]=page.locator(".mac-counter").inner_text()
+        for width in (320,390,1280):
+            page.set_viewport_size({"width":width,"height":850})
+            mac["fits"].append(page.locator(".mac-panel").evaluate("""p=>{const box=p.getBoundingClientRect();
+              return [...p.querySelectorAll('button,input,select,.mac-cell,.mac-product,.mac-sum')].every(e=>{
+                const b=e.getBoundingClientRect();return b.width>0 && b.left>=box.left-1 && b.right<=box.right+1
+              }) && document.documentElement.scrollWidth<=innerWidth+1}"""))
+        for key,value in [("at",[2,0]),("activation",[1]),("expected",999)]:
+            bad=mac_example()
+            next(n for n in bad["nodes"] if n["id"]=="conv")["mac"]["traces"][0][key]=value
+            try:validate_views(bad,{n["id"]:n for n in bad["nodes"]})
+            except ValueError as err:mac["invalid"].append("MAC" in str(err))
         browser.close()
     return obs
 

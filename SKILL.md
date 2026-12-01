@@ -25,7 +25,9 @@ Use [operator-specific views](references/operator-views.md) for the model's own 
 
 Explain source-supported equations in the operator view. Define the symbols and substitute the selected index, scale, or tensor dimensions when these values are available. Preserve the actual masking, rounding, calibration domain and reset convention.
 
-The distributed ZIP includes a ready-to-open offline gallery at `examples/gallery/index.html`. It covers an LLM decoder, eight weight quantizers, U-Net, GraphSAGE, LIF, LSTM, MoE, and dual-encoder retrieval.
+For a frame-by-frame Conv2d or Fully Connected walkthrough, capture the activation window or vector, its matching weight slice, bias, and the preactivation from the same forward pass. Attach them to the layer with the `mac` declaration in [operator-specific views](references/operator-views.md). Identify the sample and selected outputs, and label any teaching data.
+
+The distributed ZIP includes a ready-to-open offline gallery at `examples/gallery/index.html`. It covers CNN → Flatten → FC scalar products, an LLM decoder, eight weight quantizers, U-Net, GraphSAGE, LIF, LSTM, MoE, and dual-encoder retrieval.
 
 Infer the user's goal from the request and supplied files.
 
