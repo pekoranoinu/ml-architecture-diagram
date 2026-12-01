@@ -15,6 +15,7 @@ function drawDetectionReplay(host,scene){
  const stage=add(main,"figure","nm-stage"),photoBox=add(stage,"div","nm-photo");const img=add(photoBox,"img");img.src=photo;img.alt=scene.title;
  const over=svg(photoBox,"svg",{viewBox:"0 0 "+side+" "+side,role:"img","aria-label":"解碼框、交集與最後輸出框"});const cap=add(stage,"figcaption");
  const story=add(main,"section","nm-explain"),h=add(story,"h4"),body=add(story,"p"),math=add(story,"div","nm-math"),more=add(story,"p"),identity=add(story,"div","nm-identity");
+ const layout=add(story,"section","nm-layout"),layoutHead=add(layout,"strong"),groups=add(layout,"div","nm-groups"),fields=add(layout,"div","nm-fields"),readout=add(layout,"output","nm-readout");
  const controls=add(host,"div","nm-bar"),play=button(controls,"▶ Play（播放）",()=>timer?stop():start());button(controls,"‹ 上一步",()=>seek(phase-1));button(controls,"下一步 ›",()=>seek(phase+1));
  const round=add(add(controls,"label","","NMS round（保留框 A） "),"select","nm-round"),compare=add(add(controls,"label","","Candidate（比較框 B） "),"select","nm-compare");
  const finalGo=scene.onOutput?button(controls,"Inference Replay（查看輸出框） ↗",()=>scene.onOutput(rows[target])):null;
@@ -64,6 +65,20 @@ function drawDetectionReplay(host,scene){
    ["原圖疊上全部 "+keep.length+" 個保留框。金色標出目前選取的輸出，可點其他框線檢查。","[x₁, y₁, x₂, y₂, score, class] = ["+fmtBox(rows[target])+", "+fmt(rows[target].row[4],5)+", "+rows[target].cls+"]","輸出 #"+rows[target].flat+" · "+names[rows[target].cls]+"。座標單位是 "+side+" × "+side+" 模型輸入平面上的像素。"]
   ];
   [body.textContent,math.textContent,more.textContent]=docs[phase];
+  groups.replaceChildren();fields.replaceChildren();readout.textContent="";
+  if(phase<4){
+   layoutHead.textContent="Channel layout（輸出通道配置）";
+   for(let a=0;a<scene.anchors;a++)add(groups,"span",a===v.a?"selected":"","Anchor "+a+" · "+a*no+"–"+((a+1)*no-1));
+   const labels=["tx","ty","tw","th","Obj",...names],selectedField=phase===3?5+v.cls:phase===2?2:0,buttons=[];
+   function inspect(f){buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===f)));readout.textContent="C = "+v.a+" × "+no+" + "+f+" = "+(v.a*no+f)+"　·　"+labels[f]+"　·　q = "+v.q[f]+" → z = "+fmt(v.z[f],4)+" → sigmoid(z) = "+fmt(v.p[f],5)}
+   for(const [i,label] of labels.entries()){const b=button(fields,i<5?label:String(i-5),()=>inspect(i));b.className=i<4?"nm-coordinate":i===4?"nm-object":"nm-class";b.setAttribute("aria-label","Field "+i+" "+label);b.title=label+" · Channel "+(v.a*no+i);buttons.push(b)}
+   inspect(selectedField)
+  }else{
+   layoutHead.textContent=phase===7?"Detection（輸出列）":"NMS round（本輪候選數）";
+   if(phase===7){const v=rows[target];for(const [i,k] of ["x₁","y₁","x₂","y₂","score","class"].entries()){const cell=add(groups,"span");add(cell,"small","",k);add(cell,"b","",i===5?names[v.cls]:fmt(v.row[i],i===4?5:1))}}
+   else{let before=0,removed=0;for(let i=winner;i<rows.length;i++){const state=rows[i].state;if(state<0||state>=winner)before++;if(state===winner)removed++}
+    for(const [name,value] of [["待處理",before],["保留 A",1],["本輪剔除",removed],["進入下輪",before-1-removed]]){const cell=add(groups,"span");add(cell,"small","",name);add(cell,"b","",String(value))}}
+  }
   identity.textContent=phase<4?"#"+v.flat+" · Grid ["+v.y+","+v.x+"] · Anchor "+v.a:"A  "+summary(A)+(B?"　／　B  "+summary(B):"");
   cap.textContent=phase<2?"青色 · Grid cell　　 紫色虛線 · Anchor":phase<4?"金色 · Decoded box":phase<7?"青色 · 本輪保留框 A　　 虛線 · 比較框 B":"金色 · 目前選取框　　 綠色 · 其他保留框";
   Object.assign(host.dataset,{ready:"true",phase,winner,peer,target,iou:iouValue,kept:keep.length,suppressed:B?.state===winner})

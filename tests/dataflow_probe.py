@@ -37,6 +37,9 @@ def observe_dataflow(page, root, model):
     render_detection(dst)
     page.goto(dst.as_uri())
     panel=page.locator('.nm-panel[data-ready=true]')
+    assert panel.locator('.nm-fields button').count()==7
+    panel.get_by_role('button',name='Field 5 Circle',exact=True).click()
+    assert 'Circle' in panel.locator('.nm-readout').inner_text()
     panel.locator('.nm-phases button').nth(5).click()
     assert float(panel.get_attribute('data-iou'))>.65 and panel.get_attribute('data-suppressed')=='true'
     panel.locator('.nm-phases button').nth(6).click()
