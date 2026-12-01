@@ -64,15 +64,15 @@ def observe_dataflow(page, root, model):
         q=int(row.get_attribute('data-q'))
         assert row.locator('.hw-word').inner_text().replace(' ','')==format(q%256,'08b')
     assert 'Circle' in panel.locator('.nm-readout').inner_text()
-    panel.locator('.nm-phases button').nth(5).click()
+    panel.locator('.nm-step').select_option('5')
     assert float(panel.get_attribute('data-iou'))>.65 and panel.get_attribute('data-suppressed')=='true'
-    panel.locator('.nm-phases button').nth(6).click()
+    panel.locator('.nm-step').select_option('6')
     assert '剔除 B' in panel.locator('.nm-explain p').first.inner_text()
     candidates=scene()['rows']
     cross=next(i for i,r in enumerate(candidates) if r['cls']!=candidates[0]['cls'] and r['flat'] in [v['flat'] for v in candidates if v['state']==0])
     panel.locator('.nm-compare').select_option(str(cross))
-    panel.locator('.nm-phases button').nth(6).click()
+    panel.locator('.nm-step').select_option('6')
     assert '類別不同' in panel.locator('.nm-explain p').first.inner_text()
-    panel.locator('.nm-phases button').nth(7).click()
+    panel.locator('.nm-step').select_option('7')
     assert panel.locator('svg rect[data-flat]').count()==scene()['kept']
     return counts

@@ -4,7 +4,11 @@
 
 Add a top-level `caseStudy` when the source supports a concrete finding. Supply `question`, `finding` and `evidence` as text, plus an `actions` array. Each action has a visible `label`, an existing `node` ID and an optional `view` supported by that node. Label recorded results, calculated examples and simulations by their source. The landing page displays the result and links to its evidence. A `#analysis` link opens this question directly. Within a case the calculation starts paused. A model without a case opens at its architecture.
 
-For example, the [CNN fixture](../examples/mac_explorer.py) computes both raw output scores from its NumPy input. Its first action opens `{"label":"追查 Output 0","node":"fc","view":"walk"}`. The [decoder fixture](../examples/causal_decoder_explorer.json) sets `view` to `kv_cache` at the cache node. Use [the analysis guide](analysis-workflow.md) to decide whether your evidence supports a comparable case.
+For example, the [CNN fixture](../examples/mac_explorer.py) computes both raw output scores from its NumPy input. Its first action opens `{"label":"驗算整列輸出","node":"fc","view":"walk"}`. The [decoder fixture](../examples/causal_decoder_explorer.json) sets `view` to `kv_cache` at the cache node. Use [the analysis guide](analysis-workflow.md) to decide whether your evidence supports a comparable case.
+
+## Trace a whole output row
+
+A batched FC can supply `walk.kind = "linear"` and `walk.matrix = {x, weight, bias, output}`. Provide X[B,I], storage-order W[O,I], b[O] and Y[B,O] as complete arrays. The renderer checks each dot product, displays Wᵀ[I,O] and writes every Y[r,:] together. A single captured projection uses the same display with B=1. [Worked matrix](../examples/fc_matrix_explorer.json)
 
 ## Explore the graph
 

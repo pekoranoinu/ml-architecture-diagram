@@ -72,11 +72,12 @@ function drawDetectionReplay(host,scene){
  const summary=r=>"#"+r.flat+" · "+names[r.cls]+" "+percent(r.row[4]);
  const option=(sel,v,label)=>{const o=add(sel,"option","",label);o.value=v};
  keep.forEach((r,i)=>option(round,r,(i+1)+" · "+summary(rows[r])));
- let winner=keep[0],peer=-1,target=winner,phase=0,timer=0;
+ let winner=keep[0],peer=-1,target=winner,phase=scene.startPhase??0,timer=0;
  const selected=rows.findIndex(r=>r.flat===scene.selected?.flat&&r.cls===scene.selected?.cls);
  let decodedRank=selected;
  if(selected>=0){winner=rows[selected].state>=0?rows[selected].state:rows[selected].state===-1?selected:keep[0]}
- const chips=phases.map((v,i)=>button(bar,(i+1)+"  "+v,()=>seek(i)));
+ const stepSelect=add(add(bar,"label","","Step（步驟） "),"select","nm-step");
+ phases.forEach((v,i)=>option(stepSelect,i,(i+1)+" / "+phases.length+" · "+v));stepSelect.onchange=()=>seek(Number(stepSelect.value));
  function stop(){clearInterval(timer);timer=0;play.textContent="▶ Play（播放）";play.setAttribute("aria-pressed","false")}
  function start(){stop();if(phase===7)phase=0;paint();play.textContent="Ⅱ Pause（暫停）";play.setAttribute("aria-pressed","true");timer=setInterval(()=>{if(!host.isConnected||!host.getClientRects().length||document.hidden){stop();return}phase++;paint();if(phase===7)stop()},1350)}
  function seek(i){stop();phase=Math.min(7,Math.max(0,i));paint()}
@@ -87,7 +88,7 @@ function drawDetectionReplay(host,scene){
   peer=active.includes(prefer)?prefer:active[0]??-1;if(peer>=0)compare.value=peer;else option(compare,-1,"無剩餘候選");compare.disabled=peer<0;target=winner}
  round.onchange=()=>{stop();winner=+round.value;decodedRank=winner;peers();phase=4;paint()};compare.onchange=()=>{stop();peer=+compare.value;decodedRank=peer;phase=5;paint()};
  function paint(){const A=rows[winner],B=rows[peer],v=decodedRank===peer&&B?B:A,bb=v.row,fmtBox=r=>r.row.slice(0,4).map(x=>fmt(x,1)).join(", "),mint="#6bffdb",amber="#ffc66e",red="#ff799b",lilac="#c3a3ff";
-  over.replaceChildren();chips.forEach((b,i)=>{b.setAttribute("aria-pressed",String(i===phase));b.classList.toggle("passed",i<phase)});
+  over.replaceChildren();stepSelect.value=phase;round.parentElement.hidden=phase<4||phase===7;compare.parentElement.hidden=phase<4||phase===7;
   function rect(x,y,w,h,color,extra={}){return svg(over,"rect",{x,y,width:Math.max(0,w),height:Math.max(0,h),fill:"none",stroke:color,"stroke-width":Math.max(1.5,side/175),...extra})}
   function box(r,col,caption,dash=false){const [x,y,X,Y]=r.row,el=rect(x,y,X-x,Y-y,col,{"stroke-dasharray":dash?"10 5":"","data-flat":r.flat,"data-cls":r.cls});if(caption){const w=Math.min(side*.68,Math.max(side*.15,caption.length*side*.014)),lx=Math.max(0,Math.min(side-w,x)),ly=Math.max(side*.05,Math.min(side-2,dash?Y:y));svg(over,"rect",{x:lx,y:ly-side*.045,width:w,height:side*.045,rx:3,fill:"#071016",opacity:.94});svg(over,"text",{x:lx+4,y:ly-side*.012,fill:col,"font-size":side*.031,"font-weight":700}).textContent=caption}return el}
   function grid(){const x=v.x*v.st,y=v.y*v.st,gx=x+v.st/2,gy=y+v.st/2;const d=[];for(let i=0;i<=v.size;i++)d.push("M"+i*v.st+" 0V"+side+"M0 "+i*v.st+"H"+side);
@@ -115,7 +116,7 @@ function drawDetectionReplay(host,scene){
    ["原圖疊上全部 "+keep.length+" 個保留框。金色標出目前選取的輸出，可點其他框線檢查。","[x₁, y₁, x₂, y₂, score, class] = ["+fmtBox(rows[target])+", "+fmt(rows[target].row[4],5)+", "+rows[target].cls+"]","輸出 #"+rows[target].flat+" · "+names[rows[target].cls]+"。座標單位是 "+side+" × "+side+" 模型輸入平面上的像素。"]
   ];
   [body.textContent,math.textContent,more.textContent]=docs[phase];
-  groups.replaceChildren();wordHost.hidden=phase>=4;readout.textContent="";
+  groups.replaceChildren();wordHost.hidden=phase!==0;readout.textContent="";
   if(phase<4){
    layoutHead.textContent="Channel layout（輸出通道配置）";
    for(let a=0;a<scene.anchors;a++)add(groups,"span",a===v.a?"selected":"","Anchor "+a+" · "+a*no+"–"+((a+1)*no-1));

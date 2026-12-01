@@ -1,4 +1,4 @@
-// A frame is a spatial output, a flattened row, or one complete output projection.
+// Each frame traces one output row, a selected filter position, or a flattened row.
 async function walkValues(data){
  if(Array.isArray(data))return data;
  const bytes=Uint8Array.from(atob(data.gz),s=>s.charCodeAt(0));
@@ -11,7 +11,7 @@ function drawWalk(host,node){
  const box=part(host,"section","walk");box.tabIndex=-1;box.setAttribute("aria-label","Operator animation");
  const el=(p,tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt!==undefined)e.textContent=txt;p.append(e);return e};
  const S=(p,tag,attrs={},txt)=>{const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;p.append(e);return e};
- const titles={conv:["Filter Sweep","整張特徵圖掃描"],flatten:["Flatten","特徵圖展開"],linear:["Fully Connected","整列乘整欄"]};
+ const titles={conv:["Filter Sweep","整張特徵圖掃描"],flatten:["Flatten","特徵圖展開"],linear:["Matrix Multiplication","整列輸出"]};
  const head=el(box,"header","walk-head"),cap=el(head,"div",""),title=el(cap,"h3","",titles[kind][0]+" ");
  el(title,"small","","（"+titles[kind][1]+"）");el(cap,"div","walk-source",cfg.source);
  const selectors=el(head,"div","walk-selectors");
@@ -30,9 +30,9 @@ function drawWalk(host,node){
  let sequence=walkSequenceTarget===node.id;walkSequenceTarget=null;
  const chain=children.length===1?children[0]:null;
  const seqButton=chain?button(links,"▷ Play sequence（連播）","walk-chain"):null;
- for(const id of [...node.parents.filter(id=>nodes.get(id).walk),...children.map(n=>n.id)]){
-  const follow=button(links,(children.some(n=>n.id===id)?"→ ":"← ")+titles[nodes.get(id).walk.kind][0]);
-  follow.onclick=()=>{selectNode(id,"operator",true);const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"})};
+ for(const id of [...node.parents,...children.map(n=>n.id)]){
+  const follow=button(links,(children.some(n=>n.id===id)?"→ ":"← ")+(nodes.get(id).walk?titles[nodes.get(id).walk.kind][0]:nodes.get(id).label));
+  follow.onclick=()=>{selectNode(id,"operator",true);const panel=$("micro").querySelector(".walk");panel?.showWalk?.();$("micro").scrollIntoView({block:"start"})};
  }
  const mint="#80efc9",violet="#c0a5ff",amber="#ffcb88",muted="#aac0c4";
  const txt=(p,x,y,str,color="#dfebed",size=15,bold=false,anchor="start")=>S(p,"text",{x,y,fill:color,"font-size":size,"font-weight":bold?700:500,"text-anchor":anchor},str);
@@ -78,9 +78,9 @@ function drawWalk(host,node){
    if(sequence&&nextFilter?.())return;
    if(sequence&&chain){walkSequenceTarget=chain.id;selectNode(chain.id,"operator");const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"});panel.playWalk()}
    sequence=false;
-  },(kind==="conv"?370:1000)/Number(speed.value));
+  },(kind==="conv"?370:kind==="linear"?1800:1000)/Number(speed.value));
  }
- function start(){if(timer)return;if(!ready){pendingPlay=true;return}stop();if(total<2&&!sequence)return;if(f===total-1){f=0;show()}play.textContent="Ⅱ Pause（暫停）";play.setAttribute("aria-pressed","true");tick()}
+ function start(){if(timer)return;if(!ready){pendingPlay=true;return}stop();if(kind==="linear"&&f!==total-1)show();if(total<2&&!sequence&&kind!=="linear")return;if(f===total-1){f=0;show()}play.textContent="Ⅱ Pause（暫停）";play.setAttribute("aria-pressed","true");tick()}
  box.playWalk=start;box.pauseWalk=stop;
  if(seqButton)seqButton.onclick=()=>{stop();sequence=true;f=0;if(ready)show();start()};
  const seek=i=>{stop();if(!ready)return;f=Math.max(0,Math.min(total-1,i));show()};
@@ -94,8 +94,18 @@ function drawWalk(host,node){
   cfg.filters.forEach((v,i)=>opt(filter,i,"o = "+v.o));let ww,yy,inPic,outPic,slot,local,offset;
   filter.selectedIndex=saved?.filter??0;
   let restoreChannel=saved?.channel;
-  box.captureWalk=()=>ready?{frame:f,filter:filter.selectedIndex,channel:channel.value}:null;
-  total=oh*ow;
+  const link=new URLSearchParams(location.hash.slice(1)),granularity=select("Frame（每幀範圍）");
+  opt(granularity,"row","Output row（整列）");opt(granularity,"position","Filter position（單一視窗）");
+  granularity.value=saved?.unit??(link.get("layer")===node.id&&["walk","mac"].includes(link.get("view"))?"position":"row");
+  let byRow=granularity.value==="row";total=byRow?oh:oh*ow;
+  box.captureWalk=()=>ready?{frame:f,filter:filter.selectedIndex,channel:channel.value,unit:granularity.value}:null;
+  granularity.onchange=()=>{stop();byRow=granularity.value==="row";f=byRow?Math.floor(f/ow):f*ow;total=byRow?oh:oh*ow;if(ready)show()};
+  const usedColumns=new Set();
+  for(let ox=0;ox<ow;ox++)for(let dx=0;dx<kw;dx++){
+   const col=ox*k.stride[1]-k.pad[1]+dx*k.dilation[1];if(col>=0&&col<W)usedColumns.add(col);
+  }
+  const runs=[];
+  for(const col of [...usedColumns].sort((a,b)=>a-b)){const last=runs.at(-1);if(last&&last[1]===col)last[1]++;else runs.push([col,col+1])}
   function inputImage(){const ch=offset+local,plane=x.subarray?x.subarray(ch*H*W,(ch+1)*H*W):x.slice(ch*H*W,(ch+1)*H*W);
    inPic=cfg.rgb&&channel.value==="rgb"?raster(x,H,W,"80efc9",true):raster(plane,H,W,"80efc9")}
   async function change(){
@@ -112,7 +122,7 @@ function drawWalk(host,node){
   nextFilter=()=>{if(Number(filter.value)+1>=cfg.filters.length)return false;filter.selectedIndex++;f=0;pendingPlay=true;change().catch(fail);return true};
   function connect(x,y,ex,ey,ink){path(svg,"M"+x+" "+y+" C"+(x+48)+" "+y+" "+(ex-48)+" "+ey+" "+ex+" "+ey,ink,1.7,"6 4")}
   paint=()=>{
-   const row=Math.floor(f/ow),col=f%ow,iy=row*k.stride[0]-k.pad[0],ix=col*k.stride[1]-k.pad[1],sy=kh+(kh-1)*(k.dilation[0]-1),sx=kw+(kw-1)*(k.dilation[1]-1);
+   const row=byRow?f:Math.floor(f/ow),col=byRow?0:f%ow,iy=row*k.stride[0]-k.pad[0],ix=col*k.stride[1]-k.pad[1],sy=kh+(kh-1)*(k.dilation[0]-1),sx=kw+(kw-1)*(k.dilation[1]-1);
    label(32,"Input Activation","[C, H, W]   "+C+" × "+H+" × "+W,mint);label(397,"Convolution Filter","[I, Kh, Kw]   "+k.weight[1]+" × "+kh+" × "+kw,violet);label(720,"Output Feature Map","[O, H, W]   "+axisSize(node,"C")+" × "+oh+" × "+ow,amber);
    const pw=208,ph=172,px=36,py=116,ox=722,oy=116;
    const srcPlane=plate(px,py,pw,ph,C,mint);image(srcPlane,pw,ph,inPic);
@@ -123,28 +133,42 @@ function drawWalk(host,node){
    }
    const a=Math.max(0,ix)*pw/W,b=Math.max(0,iy)*ph/H,w=(Math.min(W,ix+sx)-Math.max(0,ix))*pw/W,h=(Math.min(H,iy+sy)-Math.max(0,iy))*ph/H;
    const mx=a+w/2,my=b+h/2;
-   if(w>=4&&h>=4){
+   if(!byRow&&w>=4&&h>=4){
     const dz=Math.min(6,w/4,h/4);
     S(srcPlane,"path",{d:"M"+a+" "+b+" l"+dz+" "+(-dz)+" h"+w+" l"+(-dz)+" "+dz+" Z",fill:"#c8a9ff99",stroke:violet,"stroke-width":1});
     S(srcPlane,"path",{d:"M"+(a+w)+" "+b+" l"+dz+" "+(-dz)+" v"+h+" l"+(-dz)+" "+dz+" Z",fill:"#886bcb88",stroke:violet,"stroke-width":1});
    }
+   if(byRow){
+    for(let dy=0;dy<kh;dy++){
+     const y=iy+dy*k.dilation[0];if(y<0||y>=H)continue;
+     for(const [left,right] of runs)rect(srcPlane,left*pw/W,y*ph/H,(right-left)*pw/W,ph/H,"#67ffc448",mint);
+    }
+   }else{
    path(srcPlane,"M0 "+my+" H"+pw+" M"+mx+" 0 V"+ph,"#dafff0",1,"3 4");rect(srcPlane,a,b,Math.max(1,w),Math.max(1,h),"#67ffc442","#fff",{"stroke-width":2});
    S(srcPlane,"circle",{cx:mx,cy:my,r:Math.max(6,Math.min(13,w/2)),stroke:mint,fill:"none","stroke-width":1});
-   connect(px+mx+.23*my,py-.12*mx+.95*my,414,166,mint);
+   }
+   connect(px+(byRow?pw/2:mx)+.23*my,py-.12*mx+.95*my,414,166,mint);
    const kernel=plate(402,137,142,96,k.weight[1],violet);
    cells(kernel,ww.slice(local*kh*kw,(local+1)*kh*kw),kh,kw,142,96,violet,0,"all");
    const target=plate(ox,oy,pw,ph,axisSize(node,"C"),amber);image(target,pw,ph,outPic);
    const cw=pw/ow,ch=ph/oh;
-   rect(target,0,(row+1)*ch,pw,Math.max(0,ph-(row+1)*ch),"#101820aa");rect(target,(col+1)*cw,row*ch,Math.max(0,pw-(col+1)*cw),ch,"#101820aa");
+   rect(target,0,(row+1)*ch,pw,Math.max(0,ph-(row+1)*ch),"#101820aa");if(!byRow)rect(target,(col+1)*cw,row*ch,Math.max(0,pw-(col+1)*cw),ch,"#101820aa");
    if(oh<=7&&ow<=8)for(let y=0;y<oh;y++)for(let x0=0;x0<ow;x0++){
     rect(target,x0*cw,y*ch,cw,ch,"#11182166","#dab78366");txt(target,(x0+.5)*cw,(y+.5)*ch+5,value(yy[y*ow+x0]),"#fff",18,true,"middle");
    }
-   const tx=(col+.5)*cw,ty=(row+.5)*ch;
-   path(target,"M0 "+ty+" H"+pw+" M"+tx+" 0 V"+ph,amber,1,"3 4");rect(target,col*cw,row*ch,cw,ch,"#ffcb8870","#fff",{"stroke-width":2});
+   const tx=byRow?pw/2:(col+.5)*cw,ty=(row+.5)*ch;
+   path(target,"M0 "+ty+" H"+pw+" M"+tx+" 0 V"+ph,amber,1,"3 4");rect(target,col*cw,row*ch,byRow?pw:cw,ch,"#ffcb8870","#fff",{"stroke-width":2});
    connect(566,175,ox+tx+.23*ty,oy-.12*tx+.95*ty,amber);
    const picker=rect(target,0,0,pw,ph,"transparent","none",{"data-pick":"output"});
-   picker.onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(target.getScreenCTM().inverse());seek(Math.min(oh-1,Math.max(0,Math.floor(p.y/ch)))*ow+Math.min(ow-1,Math.max(0,Math.floor(p.x/cw))))};
-   txt(svg,34,300,"W →     H ↓     C ↗",muted,13);txt(svg,395,280,"W["+slot.o+", "+local+", :, :]",violet,15,true);txt(svg,720,300,"Y["+slot.o+", "+row+", "+col+"] = "+value(yy[f]),amber,15,true);
+   picker.onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(target.getScreenCTM().inverse());const y=Math.max(0,Math.min(oh-1,Math.floor(p.y/ch)));seek(byRow?y:y*ow+Math.min(ow-1,Math.max(0,Math.floor(p.x/cw))))};
+   txt(svg,34,300,"W →     H ↓     C ↗",muted,13);txt(svg,395,280,"W["+slot.o+", "+local+", :, :]",violet,15,true);txt(svg,720,300,byRow?("Y["+slot.o+", "+row+", :] · "+ow+" values"):"Y["+slot.o+", "+row+", "+col+"] = "+value(yy[f]),amber,15,true);
+   if(byRow){
+    const dest=Array.from(yy.slice(row*ow,(row+1)*ow));
+    name.textContent="Output row · Y["+slot.o+", "+row+", :]";
+    eq.textContent="Y["+slot.o+", "+row+", :] = ["+dest.map(value).join(", ")+"]";
+    meta.textContent=ow+" 個輸出位置共用 W["+slot.o+", :, :, :]，每個位置累加 "+k.weight[1]*kh*kw+" 項乘積與偏置 "+slot.bias+(cfg.post?"，再經 "+cfg.post:"")+"。Stride "+k.stride.join(" × ")+" · Padding "+k.pad.join("/")+" · Dilation "+k.dilation.join(" × ");
+    return;
+   }
    let sum=slot.bias,part=0;const iv=[],wv=[];
    for(let c=0;c<k.weight[1];c++)for(let y=0;y<kh;y++)for(let j=0;j<kw;j++){
     const vY=iy+y*k.dilation[0],vX=ix+j*k.dilation[1],val=vY<0||vX<0||vY>=H||vX>=W?0:x[((offset+c)*H+vY)*W+vX],weight=ww[(c*kh+y)*kw+j];
@@ -177,17 +201,17 @@ function drawWalk(host,node){
   };loaded();
  }
  function linear(){
-  const traces=node.mac.traces,x=traces[0].activation,I=x.length,O=traces.length;total=O;
-  const matrix=Array.from({length:I*O},(_,i)=>traces[i%O].weight[Math.floor(i/O)]);
+  const traces=node.mac?.traces;
+  const matrix=cfg.matrix||{x:[traces[0].activation],weight:traces.map(t=>t.weight),bias:traces.map(t=>t.bias),output:[traces.map(t=>t.expected)]};
+  total=matrix.x.length;
+  svg.hidden=true;svg.style.display="none";vp.classList.add("fc-viewport");box.classList.add("fc-walk");
+  const render=drawFCMatrix(vp,matrix);
   paint=()=>{
-   const t=traces[f];label(32,"Activation Row","X [1, I]   1 × "+I,mint);label(417,"Weight Columns","Wᵀ [I, O]   "+I+" × "+O,violet);label(760,"Output Vector","Y [1, O]   1 × "+O,amber);
-   const row=plate(24,169,310,51,1,mint);cells(row,x,1,I,310,51,mint,0,"all");
-   const w=plate(426,108,142,181,1,violet);cells(w,matrix,I,O,142,181,violet,f,"column");
-   const out=plate(763,166,180,55,1,amber);cells(out,traces.map(t=>t.expected),1,O,180,55,amber,f,"cell");
-   path(svg,"M351 182 Q386 155 421 177",mint,2,"6 4");path(svg,"M606 174 Q680 120 752 177",amber,2,"6 4");
-   txt(svg,750,250,"y["+t.out+"] = "+value(t.expected),amber,23,true);txt(svg,425,310,"column "+t.out,violet,14,true);
-   name.textContent="Output neuron "+t.out;eq.textContent="X[0, :] · Wᵀ[:, "+t.out+"] + "+t.bias+" = "+value(t.expected);
-   meta.textContent="["+x.join(", ")+"] · ["+t.weight.join(", ")+"] + ("+t.bias+") = "+value(t.expected);
+   render(f);
+   const scores=matrix.output[f];
+   name.textContent="Activation Row · X["+f+", :]";
+   eq.textContent="X["+f+", :] × Wᵀ + b = Y["+f+", :] = ["+scores.map(value).join(", ")+"]";
+   meta.textContent="同一列的 "+matrix.weight[0].length+" 個特徵，同時與 "+scores.length+" 個輸出欄做內積。每欄加上自己的偏置後，寫入同一列輸出。";
   };loaded();
  }
  function fail(e){el(box,"p","walk-error","資料載入失敗 · "+e.message);play.disabled=true}

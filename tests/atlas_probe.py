@@ -38,6 +38,7 @@ def observations():
             page.goto((root/(name+".html")).as_uri())
             for width,theme in [(1280,"dark"),(390,"light")]:
                 page.set_viewport_size({"width":width,"height":840})
+                page.locator('.appearance-menu summary').click()
                 page.locator('#appearance [data-mode="'+theme+'"]').click()
                 for gid in [None,*page.evaluate("M.groups.map(g=>g.id)")]:
                     if gid:page.evaluate("g=>selectNode(groups.get(g).output,'detail')",gid)
@@ -49,6 +50,7 @@ def observations():
                 obs["mobile"].append(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
             for k in page.evaluate("M.nodes.map(n=>n.id)"):
                 page.evaluate("id=>selectNode(id,'operator')",k)
+                if page.locator(".family-view").count():page.locator("#opView").select_option("family")
                 for tab in page.locator(".family-tabs button").all():
                     tab.click()
                     chart=page.locator(".family-figure svg")
@@ -64,6 +66,7 @@ def observations():
             finally{nodes.delete('__past');nodes.delete('__one')}}""")
         page.locator("#detail").click()
         obs["zoom_clearance"]=[]
+        page.locator(".graph-tools summary").click()
         for _ in range(2):
             page.locator("#zoom").click()
             obs["zoom_clearance"].extend(page.evaluate(CHECK))
@@ -97,6 +100,7 @@ def observations():
         open_layer("quantization","group4")
         obs["weight_scene"]=[page.locator("#scene").get_attribute("data-kind"),page.locator("#scene polygon").count()]
         obs["quant"]={}
+        page.locator('.appearance-menu summary').click()
         page.locator('#appearance [data-mode="dark"]').click()
         obs["paper"]=page.evaluate("getComputedStyle(document.body).backgroundColor")
         for scheme in SCHEMES:
@@ -225,7 +229,7 @@ def observations():
             }""",symbolic)
         shares["time"]=time_axis_counts(False)
         shares["symbolic"]=time_axis_counts(True)
-        open_layer("moe","y");page.locator(".operand-pick").last.click()
+        open_layer("moe","y");page.locator("#opView").select_option("flow");page.locator(".operand-pick").last.click()
         motion["many"]=page.evaluate("[nodes.get(nid).parents.length,motionView.branch,document.querySelectorAll('.signal-source').length,document.querySelector('.signal-window').textContent]")
         motion["fits"]=[]
         for width in (320,360,390,1280):

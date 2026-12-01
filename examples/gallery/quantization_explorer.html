@@ -195,13 +195,26 @@ b,strong{font-weight:700}
 
 
 #caseStudy[hidden],#stats[hidden]{display:none}#caseStudy{border-inline-start:3px solid var(--accent);padding:3px 0 3px 15px;margin:12px 0}#caseStudy h2{font-size:clamp(18px,2vw,25px);line-height:1.3;margin:0;color:var(--ink)}#caseStudy p{font:600 clamp(16px,1.5vw,20px)/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:6px 0;color:var(--ink)}#caseEvidence{display:block;font-size:14px;color:var(--muted)}#caseActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#caseActions a,.case-back{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--control);text-decoration:none;font-size:15px}#caseActions a:first-child{border-color:var(--accent);color:var(--accent)}#caseActions a:focus-visible,.case-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+[hidden]{display:none!important}
+.appearance-menu,.graph-tools{margin:0;font:14px Arial,"Microsoft JhengHei",sans-serif;position:relative}
+.appearance-menu summary,.graph-tools summary{list-style:none;cursor:pointer;color:var(--muted);padding:6px}
+.appearance-menu summary::after,.graph-tools summary::after{content:" ▾"}
+.appearance-menu[open]>div,.graph-tools[open]>div{position:absolute;z-index:20;right:0;top:100%;min-width:max-content;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+body[data-scope=operator] .studio-header,body[data-scope=detail] .studio-header,body[data-scope=operator] #signature,body[data-scope=operator] .panel>.status,body[data-scope=operator] .graph-tools,body[data-scope=operator] #stages,main>.section,body:not([data-scope=all]) main>details{display:none}
+body:not([data-scope=all]) main>.panel{margin-top:14px}
+#shortcuts{display:none}.bar .tabs{background:transparent}.bar .tabs button:not(:first-child)::before{content:"›";display:inline-block;margin-right:10px;color:var(--muted)}.bar .tabs button{padding-inline:6px}
+body[data-scope=all] .bar .tabs button:not(.active),body[data-scope=detail] .bar #opTab{display:none}
+#micro{padding:clamp(12px,2vw,26px)}.op-header{flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:12px}.op-header .shape-tag{margin-left:auto}.op-header h2{font-size:clamp(24px,2.5vw,34px)}.op-picker{font-size:14px;color:var(--muted)}.op-picker select{color:var(--ink);max-width:100%}.case-back{margin-bottom:10px}.op-header #opBack{margin-top:5px;padding:2px 8px;font-size:14px}
+@media(max-width:650px){.appearance-menu summary{font-size:12px}.op-header{align-items:start;flex-direction:row}.op-header .shape-tag{font-size:13px}.op-picker{flex:1 0 100%}}
+body[data-scope=operator] .operator-geometry #signature{display:grid}.operator-geometry .studio{width:100%;max-width:740px;margin:0 auto 12px}.operator-geometry #nodeNote:empty,.operator-geometry #facts:empty{display:none}
 </style></head><body>
 <div class="nav"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2 9 13-7 13 7-13 7z M2 15l13 7 13-7 M2 21l13 7 13-7"/></svg><strong>Model Atlas</strong><label><span>Layer（層）</span> <select id="jump" aria-label="跳至 Layer"></select></label>
-<div id="appearance" role="group" aria-label="外觀模式">
+<details class="appearance-menu"><summary>Appearance（外觀）</summary><div id="appearance" role="group" aria-label="外觀模式">
 <button type="button" data-mode="system" aria-label="跟隨系統" title="跟隨系統"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.7"/><path d="M10 14v2.5M6.5 17h7"/></svg><span>系統</span></button>
 <button type="button" data-mode="light" aria-label="日間模式" title="日間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.5v2m0 13v2M1.5 10h2m13 0h2M4 4l1.4 1.4m9.2 9.2L16 16M4 16l1.4-1.4m9.2-9.2L16 4"/></svg><span>日間</span></button>
 <button type="button" data-mode="dark" aria-label="夜間模式" title="夜間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.9 12.2A7.2 7.2 0 0 1 7.8 3.1a7.3 7.3 0 1 0 9.1 9.1Z"/></svg><span>夜間</span></button>
-</div></div>
+</div></details></div>
 <main><header class="studio-header"><div class="headline"><h1 id="title"></h1><p id="sub"></p><section id="caseStudy" hidden aria-labelledby="caseQuestion"><h2 id="caseQuestion"></h2><p id="caseFinding"></p><small id="caseEvidence"></small><nav id="caseActions" aria-label="追查這個結果"></nav></section><div id="stats"></div></div>
 <section class="studio" aria-label="立體檢視"><div class="scene-title"><span class="scene-mark" aria-hidden="true"></span><span id="sceneScope"></span><strong id="sceneTitle"></strong></div>
 <svg class="registration" viewBox="0 0 500 246" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
@@ -210,9 +223,9 @@ b,strong{font-weight:700}
 </svg>
 <svg id="scene" viewBox="0 0 500 246" role="img" tabindex="0" aria-label="張量立體投影；方向鍵可旋轉"></svg>
 <div class="scene-footer"><span><span id="sceneEncoding"></span><b id="sceneDims"></b></span><button id="cameraReset" aria-label="重設立體視角" title="拖曳或用方向鍵旋轉，點此還原">↺ 還原視角</button></div></section></header>
-<div class="panel"><div class="bar"><div class="cluster"><div class="tabs"><button id="all">Model<small class="term-gloss">（全圖）</small></button><button id="detail">Stage<small class="term-gloss">（區段）</small></button><button id="opTab">Operator<small class="term-gloss">（算子）</small></button></div><select id="stages" aria-label="選擇區段" class="hid"></select></div><div class="cluster"><button id="play"></button><button id="zoom">縮放</button><button id="edit">調整排版</button><button id="reset" class="hid">還原</button><button id="save" class="hid">儲存 HTML</button></div></div>
+<div class="panel"><div class="bar"><div class="cluster"><div class="tabs"><button id="all">Model<small class="term-gloss">（全圖）</small></button><button id="detail">Stage<small class="term-gloss">（區段）</small></button><button id="opTab">Operator<small class="term-gloss">（算子）</small></button></div><select id="stages" aria-label="選擇區段" class="hid"></select></div><details class="graph-tools"><summary>圖表工具</summary><div class="cluster"><button id="zoom">縮放</button><button id="edit">調整排版</button><button id="reset" class="hid">還原</button><button id="save" class="hid">儲存 HTML</button></div></details></div>
 <section id="signature" aria-label="輸入與輸出維度"><div class="io-scope"><b id="scopeName"></b><small id="scopeKind"></small><button id="clearTrace" class="hid">清除追蹤</button></div><div class="ports"><h3>Input <span>（輸入）</span></h3><div id="inPorts"></div></div><div class="ports out-ports"><h3>Output <span>（輸出）</span></h3><div id="outPorts"></div></div></section>
-<div id="scroll"><svg id="diagram" viewBox="0 0 1280 540" role="group" aria-label="可互動的模型資料流"></svg></div><div id="graphTransport" class="graph-transport"><label for="graphTime">Flow <small class="term-gloss">（資料流進度）</small></label><button id="graphPrev" aria-label="上一個相依層級">‹</button><input id="graphTime" type="range" min="0" max="1" value="0" step="0.01"><button id="graphNext" aria-label="下一個相依層級">›</button><output id="graphReadout" for="graphTime"></output></div><div id="micro" class="hid" aria-label="算子內部"></div><div class="status"><div id="keys"></div><div id="shortcuts" class="cluster"></div><span class="hint" id="hint"></span></div></div>
+<div id="scroll"><svg id="diagram" viewBox="0 0 1280 540" role="group" aria-label="可互動的模型資料流"></svg></div><div id="graphTransport" class="graph-transport"><button id="play"></button><label for="graphTime">Flow <small class="term-gloss">（資料流進度）</small></label><button id="graphPrev" aria-label="上一個相依層級">‹</button><input id="graphTime" type="range" min="0" max="1" value="0" step="0.01"><button id="graphNext" aria-label="下一個相依層級">›</button><output id="graphReadout" for="graphTime"></output></div><div id="micro" class="hid" aria-label="算子內部"></div><div class="status"><div id="keys"></div><div id="shortcuts" class="cluster"></div><span class="hint" id="hint"></span></div></div>
 <section class="section" aria-label="Layer 明細"><div><div class="eyebrow" id="crumb"></div><h2 id="nodeTitle"></h2><p id="nodeNote"></p><button id="inside">展開區段 →</button></div><div><div class="flow"><div><h3>Inputs<small class="term-gloss">（依運算順序）</small></h3><div id="parents"></div></div><div><h3>Output<small class="term-gloss">（此層輸出）</small></h3><div id="shape" class="value"></div><div id="axes" class="dim"></div></div><div><h3>Consumers<small class="term-gloss">（下游算子）</small></h3><div id="children"></div></div></div><div class="facts" id="facts"></div></div></section><details><summary>尺寸、動畫與資料來源</summary><p id="geometry"></p><p>流點依目前視圖的資料相依順序播放。每段時間為示意。按「暫停」可定格檢查。</p><ul id="sources"></ul></details></main>
 <script type="application/json" id="model">{"file":"quantization","title":"Weight Quantization（權重量化）","subtitle":"Same FP32 Weights · Eight Quantization Schemes · Reconstruction \u0026 Storage","stats":[[8,"Schemes（方案）"],[32,"Weights（權重）"],[4,"Group Size（分組大小）"]],"palette":{"Input":"#a4d4e1","INT8":"#7bc9ff","INT4":"#6ce1c2","NF4":"#c3a6ff","Error":"#ffca97","FP4":"#f3a775","Ternary":"#deb9d6"},"canvas":[1350,1120],"groups":[{"id":"W","label":"FP32 Weights（原始權重）","family":"Input","output":"w","x":110,"y":498},{"id":"S0","label":"Per-Tensor INT8（整張量對稱）","family":"INT8","output":"tensor8","x":550,"y":70},{"id":"S1","label":"Per-Channel INT8（逐通道對稱）","family":"INT8","output":"channel8","x":550,"y":206},{"id":"S2","label":"Affine UINT8（非對稱量化）","family":"INT8","output":"affine8","x":550,"y":342},{"id":"S3","label":"Group-wise INT4（分組量化）","family":"INT4","output":"group4","x":550,"y":478},{"id":"S4","label":"NF4（常態碼本）","family":"NF4","output":"nf4","x":550,"y":614},{"id":"S5","label":"Group-wise UINT4（分組非對稱）","family":"INT4","output":"affine4","x":550,"y":750},{"id":"S6","label":"FP4 E2M1（四位元浮點）","family":"FP4","output":"fp4","x":550,"y":886},{"id":"S7","label":"Ternary AbsMean（三值量化）","family":"Ternary","output":"ternary","x":550,"y":1022},{"id":"ERR","label":"Quantization Error（量化誤差）","family":"Error","output":"mse","x":1035,"y":498}],"nodes":[{"id":"w","label":"FP32 Weights（原始權重）","group":"W","parents":[],"axes":["O","I"],"shape":[4,8],"steps":[["Input Matrix（輸入矩陣）","四列權重含不同數值範圍與離群值。","W ∈ ℝ⁴ˣ⁸"]]},{"id":"tensor8","label":"Per-Tensor INT8（整張量對稱）","group":"S0","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"tensor8","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.024409448727965355],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights"}],"steps":[["Per-Tensor INT8（整張量對稱）","先按所選方案產生碼值，再還原至原始矩陣尺寸，與同一份輸入逐項比較。","Ŵ = (q − z) · scale"]]},{"id":"channel8","label":"Per-Channel INT8（逐通道對稱）","group":"S1","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"channel8","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.000944881874602288,0.016535433009266853,0.003385826712474227,0.024409448727965355],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights"}],"steps":[["Per-Channel INT8（逐通道對稱）","先按所選方案產生碼值，再還原至原始矩陣尺寸，與同一份輸入逐項比較。","Ŵ = (q − z) · scale"]]},{"id":"affine8","label":"Affine UINT8（非對稱量化）","group":"S2","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"affine8","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.020392155274748802],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights","zeroPoints":[103]}],"steps":[["Affine UINT8（非對稱量化）","先按所選方案產生碼值，再還原至原始矩陣尺寸，與同一份輸入逐項比較。","Ŵ = (q − z) · scale"]]},{"id":"group4","label":"Group-wise INT4（分組量化）","group":"S3","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"group4","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.017142856493592262,0.015714285895228386,0.29999998211860657,0.22857142984867096,0.008571428246796131,0.06142857298254967,0.06428571045398712,0.44285711646080017],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights"}],"steps":[["Group-wise INT4（分組量化）","先按所選方案產生碼值，再還原至原始矩陣尺寸，與同一份輸入逐項比較。","Ŵ = (q − z) · scale"]]},{"id":"nf4","label":"NF4（常態碼本）","group":"S4","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"nf4","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.11999999731779099,0.10999999940395355,2.0999999046325684,1.600000023841858,0.05999999865889549,0.4300000071525574,0.44999998807907104,3.0999999046325684],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights"}],"steps":[["NF4（常態碼本）","先按所選方案產生碼值，再還原至原始矩陣尺寸，與同一份輸入逐項比較。","Ŵ = absmax · codebook[q]"]]},{"id":"affine4","label":"Group-wise UINT4（分組非對稱）","group":"S5","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"affine4","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.007999999448657036,0.007333333138376474,0.14000000059604645,0.1066666692495346,0.003999999724328518,0.028666667640209198,0.029999999329447746,0.20666666328907013],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights","zeroPoints":[15,0,15,0,0,0,15,0]}],"steps":[["Group-wise UINT4（分組非對稱）","以相同的原始權重計算碼值、還原誤差與儲存量。","Ŵ = (q − z) s"]]},{"id":"fp4","label":"FP4 E2M1（四位元浮點）","group":"S6","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"fp4","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.019999999552965164,0.018333332613110542,0.3499999940395355,0.2666666805744171,0.009999999776482582,0.0716666653752327,0.07499999552965164,0.5166666507720947],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights"}],"steps":[["FP4 E2M1（四位元浮點）","以相同的原始權重計算碼值、還原誤差與儲存量。","Ŵ = s · decode_E2M1(q)"]]},{"id":"ternary","label":"Ternary AbsMean（三值量化）","group":"S7","parents":["w"],"axes":["O","I"],"shape":[4,8],"views":[{"kind":"quantization","scheme":"ternary","groupSize":4,"parameter":"W","weights":[[-0.11999999731779099,-0.07999999821186066,-0.03999999910593033,0,0.019999999552965164,0.03999999910593033,0.07000000029802322,0.10999999940395355],[-2.0999999046325684,-1.7000000476837158,-0.800000011920929,-0.30000001192092896,0.20000000298023224,0.5,0.800000011920929,1.600000023841858],[0,0.029999999329447746,0.05000000074505806,0.05999999865889549,0.10999999940395355,0.14000000059604645,0.18000000715255737,0.4300000071525574],[-0.44999998807907104,-0.20000000298023224,-0.09000000357627869,0,0.029999999329447746,0.15000000596046448,0.28999999165534973,3.0999999046325684]],"scales":[0.4309374988079071],"provenance":"comparison_weights() · complete FP32 matrix · calibrated on the displayed weights"}],"steps":[["Ternary AbsMean（三值量化）","以相同的原始權重計算碼值、還原誤差與儲存量。","Ŵ = s · clip(RNE(W / (s + ε)), −1, 1)"]]},{"id":"mse","label":"Mean Squared Error（均方誤差）","group":"ERR","parents":["w","tensor8","channel8","affine8","group4","nf4","affine4","fp4","ternary"],"axes":["S"],"shape":[8],"steps":[["MSE（均方誤差）","每個分支在同一矩陣上計算一個均方誤差。","MSEₛ = mean((Ŵₛ − W)²)"]],"facts":[["Per-Tensor INT8（整張量對稱）","0.0000503818"],["Per-Channel INT8（逐通道對稱）","0.0000119044"],["Affine UINT8（非對稱量化）","0.0000314581"],["Group-wise INT4（分組量化）","0.00262111"],["NF4（常態碼本）","0.00288111"],["Group-wise UINT4（分組非對稱）","0.0005568749881"],["FP4 E2M1（四位元浮點）","0.003872245259"],["Ternary AbsMean（三值量化）","0.4195452049"]]}],"spotlights":[{"id":"channel8","label":"Per-Channel INT8（逐通道對稱）","view":"quantization"},{"id":"group4","label":"Group-wise INT4（分組量化）","view":"quantization"},{"id":"nf4","label":"NF4（常態碼本）","view":"quantization"},{"id":"affine4","label":"Group-wise UINT4（分組非對稱）","view":"quantization"},{"id":"fp4","label":"FP4 E2M1（四位元浮點）","view":"quantization"},{"id":"ternary","label":"Ternary AbsMean（三值量化）","view":"quantization"}],"sources":["examples/llm_quant_walkthroughs.py · comparison_weights(), quantize().","https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html","https://github.com/bitsandbytes-foundation/bitsandbytes/blob/main/bitsandbytes/functional.py","https://onnx.ai/onnx/technical/float4.html","https://arxiv.org/html/2402.17764v1"],"initial":"S3","inputs":["w"],"outputs":["mse"],"geometry":"O 為輸出通道，I 為輸入特徵。八個分支回傳還原矩陣，均比對同一組 32 個原始權重。"}</script>
 <script>
@@ -783,6 +796,7 @@ function fitPaintedLabels(plot){
  svg.setAttribute("viewBox",[left,top,right-left,bottom-top].join(" "));
 }
 function draw(spaced=null){
+ $("micro").restoreGeometry?.();document.body.dataset.scope=mode;
  $("caseStudy").hidden=!M.caseStudy||mode!=="all";$("stats").hidden=!!M.caseStudy&&mode==="all";
  activePort=null;motionView=null;
  $("scroll").classList.toggle("hid",mode==="operator");$("micro").classList.toggle("hid",mode!=="operator");
@@ -1114,13 +1128,18 @@ let selectedStep=0,elementIndex=0;
 const opTrail=[];
 const axisSize=(n,k)=>n.shape[axes(n).indexOf(k)];
 function part(parent,name,cls,text){const e=ui(name,parent,text);e.className=cls;return e}
+function tracedBatch(n){
+ const prev=opTrail.at(-1),consumer=prev&&nodes.get(prev.id);
+ if(consumer?.parents[0]!==n.id||!consumer?.walk?.matrix||!prev.walk)return null;
+ return {index:prev.walk.frame,values:consumer.walk.matrix.x[prev.walk.frame]};
+}
 function outerRail(parent,n){
  for(const k of geometry(n).outer){
   const size=axisSize(n,k),rail=part(parent,"div","outer-rail"),s=el("svg",rail,{viewBox:"0 0 86 19",role:"img","aria-label":k+" 外部索引軸","data-axis":k});
   el("path",s,{d:"M4 10 H79 M74 6 L80 10 L74 14",stroke:"#8cacc2",fill:"none"});
   const count=typeof size==="number"?Math.min(5,size):4;
   for(let j=0;j<count;j++)el("circle",s,{cx:8+j*13,cy:10,r:2.5,fill:j?"#7691a6":"#a7e4d4"});
-  putTerm(ui("span",rail),k+" · "+(k==="B"?"Batch（批次）":"Outer Index（外部索引）")+" = "+size+" · Slice（切片） "+k.toLowerCase()+" = 0");
+  putTerm(ui("span",rail),k+" · "+(k==="B"?"Batch（批次）":"Outer Index（外部索引）")+" = "+size+" · Slice（切片） "+k.toLowerCase()+" = "+(k==="B"?(tracedBatch(n)?.index??0):0));
  }
 }
 function concatRanges(n,parents){
@@ -1159,7 +1178,7 @@ function showOperator(){
  const host=$("micro");host.replaceChildren();
  const head=part(host,"div","op-header"),name=ui("div",head);
  part(name,"div","eyebrow",groups.get(gid).label+"　/　#"+n.id);ui("h2",name,title);
- const back=ui("button",name,opTrail.length?"← #"+opTrail.at(-1).id:"← Stage（回區段）");back.id="opBack";back.title="Esc · 返回上一個檢視";back.onclick=goUp;
+ const back=ui("button",name,opTrail.length?"← #"+opTrail.at(-1).id:"← Stage（回區段）");back.id="opBack";back.hidden=!opTrail.length;back.title="Esc · 返回上一個檢視";back.onclick=goUp;
  part(head,"div","shape-tag",axes(n).join(" · ")+"　 "+dim(n));
  if(M.caseStudy&&new URLSearchParams(location.hash.slice(1)).get("from")==="case"){
   const result=part(host,"a","case-back","← 回到分析問題");result.href="#analysis";
@@ -1172,39 +1191,12 @@ function showOperator(){
   const digits=percent>0&&percent<.1?"<0.1":percent>99.9&&percent<100?">99.9":Number(percent.toFixed(1));
   return label+" · "+digits+"%";
  });
- const hasVector=n.walk&&["conv","linear"].includes(n.walk.kind);
- const tabs=hasVector?part(host,"nav","vec-tabs"):null;
+ const hasVector=n.walk&&(n.walk.kind==="conv"||(n.walk.kind==="linear"&&n.mac));
  const flow=n.walk?.kind==="conv"?drawDataflow(host,n):null;
  const array=flow?drawPEArray(host,n):null;
  const vector=hasVector?drawVector(host,n):null;
  const walk=n.walk?drawWalk(host,n):null;
- if(tabs){
-  tabs.setAttribute("aria-label","計算動畫");
-  const vb=ui("button",tabs,"Vector MAC（向量乘加）"),wb=ui("button",tabs,n.walk.kind==="conv"?"Filter Sweep（空間掃描）":"Matrix View（矩陣全圖）");
-  const fb=flow?ui("button",tabs,"Convolution Dataflow（卷積資料流）"):null;
-  const ab=array?ui("button",tabs,"PE Array（三種排程並排）"):null;
-  if(fb)tabs.prepend(ab,fb);
-  function choose(which,animate){
-   if(flow){flow.hidden=which!==flow;flow.pauseFlow();fb.setAttribute("aria-pressed",String(which===flow))}
-   vector.hidden=which!==vector;walk.hidden=which!==walk;vb.setAttribute("aria-pressed",String(which===vector));wb.setAttribute("aria-pressed",String(which===walk));
-   vector.pauseVector();walk.pauseWalk();
-   if(array){array.hidden=which!==array;array.pausePE();ab.setAttribute("aria-pressed",String(which===array))}
-   if(which===array&&array)array.preparePE(animate);
-   else if(which===flow)flow.prepareFlow(animate);
-   else if(which===vector){vector.prepareVector();if(animate)vector.playVector()}
-   else if(animate)walk.playWalk();
-  }
-  if(ab){ab.onclick=()=>choose(array,!reduced.matches);array.showPE=()=>choose(array,!reduced.matches)}
-  if(fb){fb.onclick=()=>choose(flow,!reduced.matches);flow.showFlow=()=>choose(flow,false)}
-  vb.onclick=()=>choose(vector,!reduced.matches);wb.onclick=()=>choose(walk,!reduced.matches);
-  walk.showWalk=()=>choose(walk,false);vector.showVector=()=>choose(vector,false);
-  const query=new URLSearchParams(location.hash.slice(1)),view=query.get("layer")===n.id?query.get("view"):null;
-  const chosen=view==="pe"&&array?array:view==="lanes"?vector:["dataflow","vector"].includes(view)?flow||vector:walk;
-  choose(chosen,Boolean(view)&&query.get("from")!=="case"&&!reduced.matches&&view!=="terms");
- }
- let scalarHost=host;
- if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}
- const mac=n.mac?drawMac(scalarHost,n):null;
+ const mac=n.mac?drawMac(host,n):null;
  const analysis=part(host,"div","operator-analysis");
  compareAxes(analysis,n,parents);
  part(analysis,"section","formula-card");displayFormula(operatorFormula(n,n.views?.[0],selectedStep));
@@ -1221,6 +1213,8 @@ function showOperator(){
   const b=ui("button",row,"追溯 ↗");b.setAttribute("aria-label","追溯 "+p.id);b.onclick=()=>selectNode(p.id,"operator",true);
   operandRows.push({p,figure,caption,color,role,row,pick});
  }
+ const batch=tracedBatch(n);
+ if(batch)part(inputs,"p","traced-row","X["+batch.index+", :] = ["+batch.values.join(", ")+"]");
  if(!parents.length)part(inputs,"div","sample",n.note||(external?"推論入口":"此節點沒有上游張量"));
  if(add&&n.skipParent)residualDiagram(inputs,n,parents);
  let art;motionView=null;
@@ -1276,11 +1270,6 @@ function showOperator(){
   go.onclick=()=>selectNode(select?.value??next[0],"operator",true);
  }
  host.append(analysis);
- const sectionNav=part(head,"nav","op-sections");sectionNav.setAttribute("aria-label","算子檢視位置");
- for(const [label,section] of [[walk?"Animation（完整運算）":"MAC（逐項乘加）",tabs||walk||mac],[branchFlow?"Flow（資料流）":"Inputs（輸入來源）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
-  if(!section||section.hidden)continue;
-  const jump=ui("button",sectionNav,label);jump.onclick=()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"})};
- }
  let steps=n.steps||M.algorithms?.[n.method||n.op];
  if(!steps&&n.op==="concat"&&n.concatAxis){steps=[["確認形狀","各路輸入沿 "+n.concatAxis+" 軸依序拼接，其他軸須一致。",""],["串接輸入","輸出在拼接軸上的長度等於所有輸入在該軸上的長度總和。",""]]}
  if(!steps&&add)steps=[["對齊座標","各路張量使用相同的維度順序與尺寸。",""],["逐元素相加","同一個座標的值相加，輸出保留原形狀。","Y[i] = Σ Xⱼ[i]"]];
@@ -1289,6 +1278,45 @@ function showOperator(){
   function pick(i){selectedStep=i;if(!n.views?.length&&!amounts)displayFormula(operatorFormula(n,null,i));[...buttons.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));expl.replaceChildren();ui("p",expl,technicalProse(steps[i][1]));if(steps[i][2])ui("code",expl,steps[i][2])}
   steps.forEach((s,i)=>{const b=ui("button",buttons,(i+1)+"　"+termName(s[0]));b.onclick=()=>pick(i)});pick(Math.min(selectedStep,steps.length-1));
  }else{part(host,"p","step-text",n.note||"目前可核對此層的輸入、輸出與張量形狀。")}
+ const picker=part(head,"label","op-picker","View（檢視） ");
+ const select=ui("select",picker);select.id="opView";
+ const pages=new Map(),geometryPanel=part(host,"section","operator-geometry");
+ const movable=[document.querySelector(".studio"),$("signature"),$("nodeNote"),$("facts")];
+ const homes=movable.map(item=>[item.parentNode,item.nextSibling]);
+ host.restoreGeometry=()=>movable.forEach((item,i)=>{if(item.parentNode===geometryPanel)homes[i][0].insertBefore(item,homes[i][1])});
+ host.addView=(key,label,elements,onOpen)=>{
+  const items=elements.filter(Boolean);if(!items.length)return;
+  for(const item of items)item.hidden=true;
+  pages.set(key,{items,onOpen});ui("option",select,label).value=key;
+ };
+ host.setView=(key,animate=false)=>{
+  if(!pages.has(key))return;
+  host.restoreGeometry();walk?.pauseWalk();vector?.pauseVector();array?.pausePE();flow?.pauseFlow();
+  if(mac?.querySelector(".mac-play")?.getAttribute("aria-pressed")==="true")mac.querySelector(".mac-play").click();
+  for(const [id,page] of pages)for(const item of page.items)item.hidden=id!==key;
+  host.dataset.view=key;select.value=key;pages.get(key).onOpen?.(animate);
+ };
+ host.addView("walk",n.walk?.kind==="conv"?"Filter Sweep（全圖運算）":n.walk?.kind==="flatten"?"Flatten（展開整列）":"Matrix Product（整列矩陣乘法）",[walk],play=>{if(play)walk.playWalk()});
+ const family=analysis.querySelector(".family-view");
+ if(family)host.append(family);
+ host.addView("family","Operator Analysis（算子分析）",[family]);
+ host.addView("flow","Tensor Flow（輸入與下游）",[bench,host.querySelector(".merge-ribbon"),host.querySelector(".index-control"),host.querySelector(".mapping"),host.querySelector(".flow-next")]);
+ host.addView("geometry","Tensor Geometry（維度與立體檢視）",[geometryPanel],()=>geometryPanel.append(...movable));
+ host.addView("formula","Formula（公式與步驟）",[analysis,host.querySelector(".steps")||host.querySelector(":scope > .step-text")]);
+ host.addView("pe","PE Array（處理單元陣列）",[array],play=>array.preparePE(play));
+ host.addView("dataflow","Stationary Dataflow（資料流排程）",[flow],play=>flow.prepareFlow(play));
+ host.addView("lanes","Vector MAC（平行乘加）",[vector],play=>{vector.prepareVector();if(play)vector.playVector()});
+ host.addView("terms","Scalar Products（逐項驗算）",[mac]);
+ if(walk)walk.showWalk=()=>host.setView("walk");
+ if(array)array.showPE=()=>host.setView("pe",!reduced.matches);
+ if(flow)flow.showFlow=()=>host.setView("dataflow");
+ if(vector)vector.showVector=()=>host.setView("lanes");
+ select.onchange=()=>host.setView(select.value);
+ const q=new URLSearchParams(location.hash.slice(1)),linked=q.get("layer")===n.id?q.get("view"):null;
+ const wanted=linked==="row"?"walk":linked==="vector"?(flow?"dataflow":"lanes"):linked==="mac"?(walk?"walk":"terms"):linked;
+ const initial=walk?"walk":amounts?"flow":family?"family":"flow";
+ host.setView(pages.has(wanted)?wanted:initial,!!linked&&q.get("from")!=="case"&&!reduced.matches);
+
 }
 
 // Optional authored formula fields take the same path as built-in operator explanations.
@@ -2002,7 +2030,7 @@ scene.onkeydown=e=>{
 };
 
 for(const item of M.spotlights||[]){const id=typeof item==="string"?item:item.id,n=nodes.get(id);if(n){const b=ui("button",$("shortcuts"),(item.label||n.label)+"  #"+id+"  ↗");b.onclick=()=>{selectNode(id,"operator");if(item.view)document.querySelector('.family-tabs [data-kind="'+item.view+'"]')?.click();focusOperator()}}}
-for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>appearance.choose(button.dataset.mode);
+for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>{appearance.choose(button.dataset.mode);button.closest("details").open=false};
 appearance.apply();
 let lastCaseLink;
 if(M.caseStudy){
@@ -2020,17 +2048,15 @@ function openLinkedLayer(){
  }
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
- const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".pe-panel:not([hidden]),.df-panel:not([hidden]),.vector-panel:not([hidden])");
+ const view=query.get("view"),walk=(["walk","mac","row"].includes(view))&&$("micro").querySelector(".walk");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
  const family=[...$("micro").querySelectorAll(".family-tabs [data-kind]")].find(b=>b.dataset.kind===view);
- if(family)family.click();
+ if(family){$("micro").setView("family");family.click()}
  if(mac?.closest?.("details"))mac.closest("details").open=true;
- const target=family?.closest(".family-view")||vector||walk||mac;
  const back=$("micro").querySelector(".case-back");
- if(back&&target)target.before(back);
+
  back?.focus({preventScroll:true});
- (back||target||$("signature")).scrollIntoView();
+ $("micro").closest(".panel").scrollIntoView({block:"start"});
  if(!reduced.matches&&query.get("from")!=="case"){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
  return true;
 }

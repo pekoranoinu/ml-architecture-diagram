@@ -13,7 +13,8 @@ Use this agent skill to investigate a neural network and produce an offline inte
 
 | 可以先問 | 在範例裡試一次 |
 |---|---|
-| 同一筆輸入的兩個 CNN 分數怎麼算？ | 在 [CNN → Flatten → FC](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#analysis) 打開 Output 0，再前進一格，對照同一列 Activation 和兩欄不同的 Weight。 |
+| 同一筆輸入的兩個 CNN 分數怎麼算？ | 在 [CNN → Flatten → FC](https://pekoranoinu.github.io/ml-architecture-diagram/mac_explorer.html#analysis) 打開「驗算整列輸出」，同時讀出兩個原始分數。 |
+| 一次如何算出一整列輸出？ | [FC 矩陣動畫](https://pekoranoinu.github.io/ml-architecture-diagram/fc_matrix_explorer.html#layer=fc&view=walk) 顯示完整的 X、Wᵀ、b 和 Y。每幀把一整列 Activation 投影到全部輸出欄。 |
 | 多解碼一個 Token 要多存多少？ | 在 [Causal Decoder](https://pekoranoinu.github.io/ml-architecture-diagram/causal_decoder_explorer.html#analysis) 打開 KV Cache，將 Decode Step 從 0 調到 1，比較前後的 Bytes。 |
 | 哪個候選框被保留？ | 在 [Detection Head → NMS](https://pekoranoinu.github.io/ml-architecture-diagram/detection_replay.html) 對照兩個框的交集、IoU 與最後留下的框。 |
 

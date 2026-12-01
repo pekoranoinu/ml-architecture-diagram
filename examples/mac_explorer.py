@@ -50,7 +50,7 @@ def spec():
                 caseStudy=dict(question="這組輸入經過 CNN 和 FC，算出哪兩個分數？",
                                finding=f"Output 0 = {scores[0]}，Output 1 = {scores[1]}。兩者都是加上偏置後的原始分數。",
                                evidence="教學資料 · 固定輸入 [2, 4, 4] · NumPy 前向計算",
-                               actions=[dict(label="驗算 Output 0",node="fc",view="walk"),
+                               actions=[dict(label="驗算整列輸出",node="fc",view="walk"),
                                         dict(label="追查八個輸入特徵",node="flatten",view="walk")]),
                 stats=[[18,"每個卷積輸出的乘積"],[8,"每個 FC 輸出的乘積"]],
                 geometry="卷積張量採 CHW 排列。每次播放完整計算所選的單一輸出。",

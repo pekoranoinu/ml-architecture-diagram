@@ -70,10 +70,10 @@ def render(source, destination):
             kind = node.get("walk", {}).get("kind")
             if kind:
                 views.add("walk")
-            if kind in ("conv", "linear"):
+            if kind == "conv" or (kind == "linear" and node.get("mac")):
                 views.add("lanes")
             if kind == "conv":
-                views.update(("dataflow", "pe"))
+                views.update(("dataflow", "pe", "row"))
             if node.get("mac"):
                 views.add("terms")
             if "view" in a and (not isinstance(a["view"], str) or a["view"] not in views):
@@ -117,7 +117,9 @@ def render(source, destination):
     has_walk = any("walk" in n for n in nodes.values())
     for ext in ("css", "js"):
         asset = (templates / f"tensor-walk.{ext}").read_text(encoding="utf-8") if has_walk else ""
-        if any(n.get("walk", {}).get("kind") in ("conv","linear") for n in nodes.values()):
+        if any(n.get("walk", {}).get("kind") == "linear" for n in nodes.values()):
+            asset += "\n" + (templates / f"tensor-fc.{ext}").read_text(encoding="utf-8")
+        if any(n.get("walk", {}).get("kind") == "conv" or (n.get("walk", {}).get("kind") == "linear" and n.get("mac")) for n in nodes.values()):
             asset += "\n" + (templates / f"tensor-vector.{ext}").read_text(encoding="utf-8")
             asset += "\n" + (templates / f"tensor-dataflow.{ext}").read_text(encoding="utf-8")
             asset += "\n" + (templates / f"tensor-pe.{ext}").read_text(encoding="utf-8")

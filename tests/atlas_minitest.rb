@@ -17,8 +17,9 @@ class AtlasMinitest < Minitest::Test
   end
 
   def test_case_studies_preserve_the_result_and_comparison
-    assert_equal [9, -29, -29], data['case_studies']['scores']
+    assert_equal [[9, -29], [9, -29]], data['case_studies']['scores']
     assert_equal [128, 160, 128], data['case_studies']['cache_bytes']
+    assert_equal [[2,0,4],[-2,2,-2],[6,-5,3]], data['case_studies']['matrix']
   end
 
   def test_parallel_vector_schedules
@@ -35,7 +36,7 @@ class AtlasMinitest < Minitest::Test
     assert_equal [10,13,5,17],walk['conv'].map { |_,s| s.split(' = ').last.to_i }
     assert_includes walk['slice'],'c = 1'
     assert_equal ['[10, 13]','[5, 17]','[12, 3]','[3, -6]'],walk['flatten'].map { |_,s| s.split(' = ').last }
-    assert_equal [9,-29],walk['fc'].map { |_,s| s.split(' = ').last.to_i }
+    assert_equal ['[9, -29]'],walk['fc'].map { |_,s| s.split(' = ').last }
   end
 
   def test_scalar_mac_frames

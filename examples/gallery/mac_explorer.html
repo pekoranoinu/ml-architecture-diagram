@@ -216,6 +216,18 @@ b,strong{font-weight:700}
 .walk-viewport{overflow-x:auto;background:radial-gradient(ellipse at 17% 45%,#182f31 0%,transparent 46%),radial-gradient(ellipse at 58% 55%,#201c32 0%,transparent 45%),#0b1016;border-block:1px solid #344048}.walk svg{width:100%;height:auto;display:block;min-width:600px;max-height:440px}.walk svg text{font-family:Arial,"Microsoft JhengHei",sans-serif}.walk svg [data-pick]{cursor:crosshair;pointer-events:all}.walk-read{background:#101b20;align-items:baseline;border-bottom:1px solid #2b3941}.walk-frame{color:#81e6c6;font-weight:700}.walk-eq{font-size:clamp(14px,1.5vw,20px);font-weight:600;overflow-wrap:anywhere}.walk-meta{width:100%;color:#b0c2c5;font-size:13px;overflow-wrap:anywhere}.walk-bar{gap:7px}.walk-bar input{flex:1;min-width:65px;accent-color:#88e6c6}.walk .walk-play{background:#173a33;border-color:#4c8071;color:#adf4d9}.walk-counter{min-width:70px;text-align:center;font-variant-numeric:tabular-nums}.walk-links{display:flex;gap:8px;flex-wrap:wrap}.walk-links button{border-color:#556070}.walk-details{margin:8px 0 18px}.walk-details>summary{cursor:pointer;color:var(--muted);padding:8px 4px}.walk-error{color:#ffb998;padding:16px}.walk .walk-meta:empty{display:none}
 @container(max-width:650px){.walk-head,.walk-bar,.walk-read{padding:10px}.walk svg{min-width:560px}.walk-bar{gap:5px}.walk-source{overflow-wrap:anywhere}.walk-head{align-items:start}.walk-selectors{gap:5px}}
 
+.fc-viewport{overflow:visible!important;background:#0c1118;color:#eff4fb}
+.fc-board{display:grid;grid-template-columns:minmax(0,1.7fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:clamp(6px,1.4vw,24px);align-items:center;padding:clamp(12px,2vw,30px);font-family:Arial,"Microsoft JhengHei",sans-serif}
+.fc-matrix{min-width:0;margin:0;padding:clamp(8px,1vw,16px);border:1px solid #32404e;border-radius:12px;background:linear-gradient(155deg,#1b2732,#121922);box-shadow:0 5px 0 #060b12,0 8px 15px #0004}
+.fc-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.fc-title b{font-size:25px;line-height:1}.fc-title span,.fc-axis,.fc-dim,.fc-bias{font:14px/1.5 Arial,"Microsoft JhengHei",sans-serif}.fc-dim{color:#c2d1dd;margin:5px 0 12px}.fc-axis,.fc-bias{color:#c2d1dd;margin:9px 0 0}.fc-sign{color:#a2b6c8;font-size:28px;text-align:center}
+.fc-grid{overflow:auto;position:relative}.fc-grid table{width:100%;border-spacing:2px;text-align:center;font:600 clamp(12px,1.3vw,19px)/1.3 Arial,sans-serif;font-variant-numeric:tabular-nums}.fc-grid td{height:31px;padding:2px 4px;border:1px solid #3e5060;border-radius:4px;color:#d2dce4;background:#202e3b}.fc-grid th{font-size:12px;color:var(--col,#a6bacb);font-weight:normal}
+.fc-x tr[data-state=active] td{background:#9aefd9;color:#0c2922;border-color:#aafae5}.fc-weight td,.fc-y tr[data-state=active] td{background:color-mix(in srgb,var(--col) 24%,#172030);border-color:var(--col);color:#fff}.fc-y tr[data-state=done] td{color:#d8e6ef;background:#29394b}.fc-y tr[data-state=pending] td{color:transparent;background:#111923;border-style:dashed}.fc-bias{color:#edddb8}.fc-heat{width:100%;height:145px;display:block;image-rendering:pixelated}.fc-band{position:absolute;left:0;right:0;border:2px solid #fff;pointer-events:none;min-height:2px}.fc-products{padding:0 clamp(12px,2vw,30px) 17px}.fc-equations{margin:0}.fc-lines{display:grid;gap:5px}.fc-dot{display:flex;gap:8px 16px;align-items:baseline;flex-wrap:wrap;padding:4px 0;border-top:1px solid #34424d;font:15px/1.5 Arial,sans-serif;color:#d5e0e8}.fc-dot b,.fc-dot strong{color:var(--col);font-variant-numeric:tabular-nums}.fc-dot strong{margin-left:auto}
+@media(prefers-reduced-motion:no-preference){.fc-write .fc-x tr[data-state=active] td{animation:fc-read .55s ease-out}.fc-write .fc-weight td{animation:fc-read .5s .15s ease-out}.fc-write .fc-y tr[data-state=active] td{animation:fc-store .8s ease-out both}@keyframes fc-read{from{filter:brightness(1.65)}to{filter:brightness(1)}}@keyframes fc-store{0%,35%{opacity:.15}85%{opacity:1;box-shadow:0 0 8px var(--col)}100%{opacity:1}}}
+@media(max-width:700px){.fc-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.fc-x{grid-column:1/-1}.fc-sign{display:none}.fc-grid td{height:26px}.fc-dot strong{margin-left:0}.fc-axis{font-size:12px}}.fc-equals{font-size:19px;white-space:nowrap}
+.fc-pending{position:absolute;inset:0;background:#111923;pointer-events:none}
+
+
+
 .vec-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:16px 0 7px}.vec-tabs button,.vector-panel button,.vector-panel select,.vector-panel input[type=number]{font:600 13px Arial,"Microsoft JhengHei",sans-serif;color:#deebea;background:#1a252d;border:1px solid #455260;border-radius:6px;padding:6px 10px}.vec-tabs button,.vector-panel button,.vector-panel select{cursor:pointer}.vec-tabs [aria-pressed=true],.vec-modes [aria-pressed=true]{color:#adf4dc;background:#173930;border-color:#609c85}
 .vector-panel{font:14px/1.42 Arial,"Microsoft JhengHei",sans-serif;margin:7px 0 18px;container-type:inline-size;overflow:hidden;color:#dfebed;background:#10181e;border:1px solid #405452;border-radius:14px;scroll-margin-top:8px}.vector-panel[hidden],.walk[hidden],.vector-panel [hidden]{display:none!important}.vector-panel *{box-sizing:border-box}.vec-head,.vec-config,.vec-bar,.vec-footer,.vec-modes{display:flex;gap:8px 14px;padding:12px 18px;align-items:center;flex-wrap:wrap}.vec-head{justify-content:space-between;background:linear-gradient(110deg,#173029,#151d24 60%,#252237);border-bottom:1px solid #304346}
 #micro .vec-head h3{margin:0;font:700 clamp(23px,3vw,34px)/1.2 Arial,"Microsoft JhengHei",sans-serif;color:#f0f7f4;letter-spacing:-.03em}.vector-panel small,.vec-head small{font-size:.69em;font-weight:500;color:#b9c9c9}.vec-source,.vec-signature,.vec-caption{font-size:12px;color:#acbfc2}.vec-modes{gap:5px;padding-bottom:4px}.vec-config label,.vec-bar label,.vec-footer label{display:grid;gap:3px;font-size:11px;color:#b8c6cd}.vec-config input{width:66px}.vec-note{margin:0;padding:0 18px 10px;color:#c7d9d8}.vec-bar,.vec-footer{background:#121d24;border-top:1px solid #354149}.vec-bar input[type=range]{flex:1;min-width:65px;accent-color:#75dcba}.vec-bar .vec-play{background:#25483b;color:#bcf8dc}.vec-bar button:disabled{opacity:.42}.vec-counter{min-width:65px;text-align:center;font-variant-numeric:tabular-nums}
@@ -237,13 +249,26 @@ b,strong{font-weight:700}
 .pe-grid{position:relative;padding:14px 13px 13px;column-gap:24px;row-gap:16px}.pe-bus{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;pointer-events:none;overflow:visible}.pe-panel .pe-chip[data-route=down][data-active=true]::after{display:none}.pe-routes{font-weight:600}
 
 #caseStudy[hidden],#stats[hidden]{display:none}#caseStudy{border-inline-start:3px solid var(--accent);padding:3px 0 3px 15px;margin:12px 0}#caseStudy h2{font-size:clamp(18px,2vw,25px);line-height:1.3;margin:0;color:var(--ink)}#caseStudy p{font:600 clamp(16px,1.5vw,20px)/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:6px 0;color:var(--ink)}#caseEvidence{display:block;font-size:14px;color:var(--muted)}#caseActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#caseActions a,.case-back{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--control);text-decoration:none;font-size:15px}#caseActions a:first-child{border-color:var(--accent);color:var(--accent)}#caseActions a:focus-visible,.case-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+[hidden]{display:none!important}
+.appearance-menu,.graph-tools{margin:0;font:14px Arial,"Microsoft JhengHei",sans-serif;position:relative}
+.appearance-menu summary,.graph-tools summary{list-style:none;cursor:pointer;color:var(--muted);padding:6px}
+.appearance-menu summary::after,.graph-tools summary::after{content:" ▾"}
+.appearance-menu[open]>div,.graph-tools[open]>div{position:absolute;z-index:20;right:0;top:100%;min-width:max-content;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+body[data-scope=operator] .studio-header,body[data-scope=detail] .studio-header,body[data-scope=operator] #signature,body[data-scope=operator] .panel>.status,body[data-scope=operator] .graph-tools,body[data-scope=operator] #stages,main>.section,body:not([data-scope=all]) main>details{display:none}
+body:not([data-scope=all]) main>.panel{margin-top:14px}
+#shortcuts{display:none}.bar .tabs{background:transparent}.bar .tabs button:not(:first-child)::before{content:"›";display:inline-block;margin-right:10px;color:var(--muted)}.bar .tabs button{padding-inline:6px}
+body[data-scope=all] .bar .tabs button:not(.active),body[data-scope=detail] .bar #opTab{display:none}
+#micro{padding:clamp(12px,2vw,26px)}.op-header{flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:12px}.op-header .shape-tag{margin-left:auto}.op-header h2{font-size:clamp(24px,2.5vw,34px)}.op-picker{font-size:14px;color:var(--muted)}.op-picker select{color:var(--ink);max-width:100%}.case-back{margin-bottom:10px}.op-header #opBack{margin-top:5px;padding:2px 8px;font-size:14px}
+@media(max-width:650px){.appearance-menu summary{font-size:12px}.op-header{align-items:start;flex-direction:row}.op-header .shape-tag{font-size:13px}.op-picker{flex:1 0 100%}}
+body[data-scope=operator] .operator-geometry #signature{display:grid}.operator-geometry .studio{width:100%;max-width:740px;margin:0 auto 12px}.operator-geometry #nodeNote:empty,.operator-geometry #facts:empty{display:none}
 </style></head><body>
 <div class="nav"><svg width="27" height="27" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2 9 13-7 13 7-13 7z M2 15l13 7 13-7 M2 21l13 7 13-7"/></svg><strong>Model Atlas</strong><label><span>Layer（層）</span> <select id="jump" aria-label="跳至 Layer"></select></label>
-<div id="appearance" role="group" aria-label="外觀模式">
+<details class="appearance-menu"><summary>Appearance（外觀）</summary><div id="appearance" role="group" aria-label="外觀模式">
 <button type="button" data-mode="system" aria-label="跟隨系統" title="跟隨系統"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.7"/><path d="M10 14v2.5M6.5 17h7"/></svg><span>系統</span></button>
 <button type="button" data-mode="light" aria-label="日間模式" title="日間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.5v2m0 13v2M1.5 10h2m13 0h2M4 4l1.4 1.4m9.2 9.2L16 16M4 16l1.4-1.4m9.2-9.2L16 4"/></svg><span>日間</span></button>
 <button type="button" data-mode="dark" aria-label="夜間模式" title="夜間模式"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.9 12.2A7.2 7.2 0 0 1 7.8 3.1a7.3 7.3 0 1 0 9.1 9.1Z"/></svg><span>夜間</span></button>
-</div></div>
+</div></details></div>
 <main><header class="studio-header"><div class="headline"><h1 id="title"></h1><p id="sub"></p><section id="caseStudy" hidden aria-labelledby="caseQuestion"><h2 id="caseQuestion"></h2><p id="caseFinding"></p><small id="caseEvidence"></small><nav id="caseActions" aria-label="追查這個結果"></nav></section><div id="stats"></div></div>
 <section class="studio" aria-label="立體檢視"><div class="scene-title"><span class="scene-mark" aria-hidden="true"></span><span id="sceneScope"></span><strong id="sceneTitle"></strong></div>
 <svg class="registration" viewBox="0 0 500 246" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true">
@@ -252,11 +277,11 @@ b,strong{font-weight:700}
 </svg>
 <svg id="scene" viewBox="0 0 500 246" role="img" tabindex="0" aria-label="張量立體投影；方向鍵可旋轉"></svg>
 <div class="scene-footer"><span><span id="sceneEncoding"></span><b id="sceneDims"></b></span><button id="cameraReset" aria-label="重設立體視角" title="拖曳或用方向鍵旋轉，點此還原">↺ 還原視角</button></div></section></header>
-<div class="panel"><div class="bar"><div class="cluster"><div class="tabs"><button id="all">Model<small class="term-gloss">（全圖）</small></button><button id="detail">Stage<small class="term-gloss">（區段）</small></button><button id="opTab">Operator<small class="term-gloss">（算子）</small></button></div><select id="stages" aria-label="選擇區段" class="hid"></select></div><div class="cluster"><button id="play"></button><button id="zoom">縮放</button><button id="edit">調整排版</button><button id="reset" class="hid">還原</button><button id="save" class="hid">儲存 HTML</button></div></div>
+<div class="panel"><div class="bar"><div class="cluster"><div class="tabs"><button id="all">Model<small class="term-gloss">（全圖）</small></button><button id="detail">Stage<small class="term-gloss">（區段）</small></button><button id="opTab">Operator<small class="term-gloss">（算子）</small></button></div><select id="stages" aria-label="選擇區段" class="hid"></select></div><details class="graph-tools"><summary>圖表工具</summary><div class="cluster"><button id="zoom">縮放</button><button id="edit">調整排版</button><button id="reset" class="hid">還原</button><button id="save" class="hid">儲存 HTML</button></div></details></div>
 <section id="signature" aria-label="輸入與輸出維度"><div class="io-scope"><b id="scopeName"></b><small id="scopeKind"></small><button id="clearTrace" class="hid">清除追蹤</button></div><div class="ports"><h3>Input <span>（輸入）</span></h3><div id="inPorts"></div></div><div class="ports out-ports"><h3>Output <span>（輸出）</span></h3><div id="outPorts"></div></div></section>
-<div id="scroll"><svg id="diagram" viewBox="0 0 1280 540" role="group" aria-label="可互動的模型資料流"></svg></div><div id="graphTransport" class="graph-transport"><label for="graphTime">Flow <small class="term-gloss">（資料流進度）</small></label><button id="graphPrev" aria-label="上一個相依層級">‹</button><input id="graphTime" type="range" min="0" max="1" value="0" step="0.01"><button id="graphNext" aria-label="下一個相依層級">›</button><output id="graphReadout" for="graphTime"></output></div><div id="micro" class="hid" aria-label="算子內部"></div><div class="status"><div id="keys"></div><div id="shortcuts" class="cluster"></div><span class="hint" id="hint"></span></div></div>
+<div id="scroll"><svg id="diagram" viewBox="0 0 1280 540" role="group" aria-label="可互動的模型資料流"></svg></div><div id="graphTransport" class="graph-transport"><button id="play"></button><label for="graphTime">Flow <small class="term-gloss">（資料流進度）</small></label><button id="graphPrev" aria-label="上一個相依層級">‹</button><input id="graphTime" type="range" min="0" max="1" value="0" step="0.01"><button id="graphNext" aria-label="下一個相依層級">›</button><output id="graphReadout" for="graphTime"></output></div><div id="micro" class="hid" aria-label="算子內部"></div><div class="status"><div id="keys"></div><div id="shortcuts" class="cluster"></div><span class="hint" id="hint"></span></div></div>
 <section class="section" aria-label="Layer 明細"><div><div class="eyebrow" id="crumb"></div><h2 id="nodeTitle"></h2><p id="nodeNote"></p><button id="inside">展開區段 →</button></div><div><div class="flow"><div><h3>Inputs<small class="term-gloss">（依運算順序）</small></h3><div id="parents"></div></div><div><h3>Output<small class="term-gloss">（此層輸出）</small></h3><div id="shape" class="value"></div><div id="axes" class="dim"></div></div><div><h3>Consumers<small class="term-gloss">（下游算子）</small></h3><div id="children"></div></div></div><div class="facts" id="facts"></div></div></section><details><summary>尺寸、動畫與資料來源</summary><p id="geometry"></p><p>流點依目前視圖的資料相依順序播放。每段時間為示意。按「暫停」可定格檢查。</p><ul id="sources"></ul></details></main>
-<script type="application/json" id="model">{"title":"Convolution \u0026 Fully Connected","subtitle":"Activation × Weight · 逐幀追蹤卷積與全連接層的乘加","file":"mac_explorer","palette":{"Input":"#83c8fd","CNN":"#76dfba","FC":"#beabff"},"initial":"filter","axes":["C","H","W"],"groups":[{"id":"input","label":"Input","family":"Input","output":"x","x":75,"y":258},{"id":"filter","label":"Convolution","family":"CNN","output":"conv","x":590,"y":258},{"id":"readout","label":"Readout","family":"FC","output":"fc","x":1105,"y":258}],"nodes":[{"id":"x","label":"Input","group":"input","parents":[],"shape":[2,4,4],"op":"input"},{"id":"conv","label":"3×3 Conv2d","group":"filter","parents":["x"],"shape":[2,2,2],"op":"conv","views":[{"kind":"kernel","kernel":[3,3],"stride":[1,1],"dilation":[1,1],"pad":[0,0,0,0],"paddingMode":"Zero Padding","weight":[2,2,3,3],"groups":1,"bias":true,"dtype":"integer"}],"mac":{"kind":"conv2d","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","traces":[{"out":0,"at":[0,0],"activation":[2,1,0,1,4,2,3,0,1,0,2,1,1,0,3,2,1,0],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":10},{"out":0,"at":[0,1],"activation":[1,0,3,4,2,0,0,1,2,2,1,0,0,3,2,1,0,1],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":13},{"out":0,"at":[1,0],"activation":[1,4,2,3,0,1,2,1,0,1,0,3,2,1,0,0,3,2],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":5},{"out":0,"at":[1,1],"activation":[4,2,0,0,1,2,1,0,4,0,3,2,1,0,1,3,2,0],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":17},{"out":1,"at":[0,0],"activation":[2,1,0,1,4,2,3,0,1,0,2,1,1,0,3,2,1,0],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":12},{"out":1,"at":[0,1],"activation":[1,0,3,4,2,0,0,1,2,2,1,0,0,3,2,1,0,1],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":3},{"out":1,"at":[1,0],"activation":[1,4,2,3,0,1,2,1,0,1,0,3,2,1,0,0,3,2],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":3},{"out":1,"at":[1,1],"activation":[4,2,0,0,1,2,1,0,4,0,3,2,1,0,1,3,2,0],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":-6}]},"walk":{"kind":"conv","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","x":[2,1,0,3,1,4,2,0,3,0,1,2,2,1,0,4,0,2,1,0,1,0,3,2,2,1,0,1,0,3,2,0],"filters":[{"o":0,"bias":1,"w":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"out":[10,13,5,17]},{"o":1,"bias":-2,"w":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"out":[12,3,3,-6]}]},"steps":[["Convolve","逐輸入通道和卷積核座標相乘，加入該輸出通道的偏置。","Y[o,y,x] = b[o] + Σ X[c,y+i,x+j] · W[o,c,i,j]"]]},{"id":"flatten","label":"Flatten","group":"readout","parents":["conv"],"shape":[8],"axes":["F"],"walk":{"kind":"flatten","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","x":[10,13,5,17,12,3,3,-6]},"steps":[["Flatten","按照 C、H、W 順序攤平，相鄰的 W 座標仍然相鄰。","i = (cH+h)W+w"]]},{"id":"fc","label":"Fully Connected","group":"readout","parents":["flatten"],"shape":[2],"axes":["O"],"mac":{"kind":"linear","inputAxis":"F","outputAxis":"O","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","traces":[{"out":0,"activation":[10,13,5,17,12,3,3,-6],"weight":[2,-1,0,1,-2,1,1,0],"bias":3,"expected":9},{"out":1,"activation":[10,13,5,17,12,3,3,-6],"weight":[-1,0,2,-2,1,0,1,1],"bias":-4,"expected":-29}]},"walk":{"kind":"linear","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward"},"steps":[["Dot Product","每個輸出神經元使用一整列權重和自己的偏置。","Y[o] = b[o] + Σ X[i] · W[o,i]"]]}],"inputs":["x"],"outputs":["fc"],"caseStudy":{"question":"這組輸入經過 CNN 和 FC，算出哪兩個分數？","finding":"Output 0 = 9，Output 1 = -29。兩者都是加上偏置後的原始分數。","evidence":"教學資料 · 固定輸入 [2, 4, 4] · NumPy 前向計算","actions":[{"label":"驗算 Output 0","node":"fc","view":"walk"},{"label":"追查八個輸入特徵","node":"flatten","view":"walk"}]},"stats":[[18,"每個卷積輸出的乘積"],[8,"每個 FC 輸出的乘積"]],"geometry":"卷積張量採 CHW 排列。每次播放完整計算所選的單一輸出。","spotlights":[{"id":"conv","label":"CNN"},{"id":"fc","label":"FC"}],"sources":["Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward"],"canvas":[1280,540]}</script>
+<script type="application/json" id="model">{"title":"Convolution \u0026 Fully Connected","subtitle":"Activation × Weight · 逐幀追蹤卷積與全連接層的乘加","file":"mac_explorer","palette":{"Input":"#83c8fd","CNN":"#76dfba","FC":"#beabff"},"initial":"filter","axes":["C","H","W"],"groups":[{"id":"input","label":"Input","family":"Input","output":"x","x":75,"y":258},{"id":"filter","label":"Convolution","family":"CNN","output":"conv","x":590,"y":258},{"id":"readout","label":"Readout","family":"FC","output":"fc","x":1105,"y":258}],"nodes":[{"id":"x","label":"Input","group":"input","parents":[],"shape":[2,4,4],"op":"input"},{"id":"conv","label":"3×3 Conv2d","group":"filter","parents":["x"],"shape":[2,2,2],"op":"conv","views":[{"kind":"kernel","kernel":[3,3],"stride":[1,1],"dilation":[1,1],"pad":[0,0,0,0],"paddingMode":"Zero Padding","weight":[2,2,3,3],"groups":1,"bias":true,"dtype":"integer"}],"mac":{"kind":"conv2d","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","traces":[{"out":0,"at":[0,0],"activation":[2,1,0,1,4,2,3,0,1,0,2,1,1,0,3,2,1,0],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":10},{"out":0,"at":[0,1],"activation":[1,0,3,4,2,0,0,1,2,2,1,0,0,3,2,1,0,1],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":13},{"out":0,"at":[1,0],"activation":[1,4,2,3,0,1,2,1,0,1,0,3,2,1,0,0,3,2],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":5},{"out":0,"at":[1,1],"activation":[4,2,0,0,1,2,1,0,4,0,3,2,1,0,1,3,2,0],"weight":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"bias":1,"expected":17},{"out":1,"at":[0,0],"activation":[2,1,0,1,4,2,3,0,1,0,2,1,1,0,3,2,1,0],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":12},{"out":1,"at":[0,1],"activation":[1,0,3,4,2,0,0,1,2,2,1,0,0,3,2,1,0,1],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":3},{"out":1,"at":[1,0],"activation":[1,4,2,3,0,1,2,1,0,1,0,3,2,1,0,0,3,2],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":3},{"out":1,"at":[1,1],"activation":[4,2,0,0,1,2,1,0,4,0,3,2,1,0,1,3,2,0],"weight":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"bias":-2,"expected":-6}]},"walk":{"kind":"conv","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","x":[2,1,0,3,1,4,2,0,3,0,1,2,2,1,0,4,0,2,1,0,1,0,3,2,2,1,0,1,0,3,2,0],"filters":[{"o":0,"bias":1,"w":[1,0,-1,2,-1,0,0,1,1,0,2,1,-1,0,1,1,-1,0],"out":[10,13,5,17]},{"o":1,"bias":-2,"w":[0,1,0,-1,2,1,1,0,-2,1,0,-1,0,1,2,-1,0,1],"out":[12,3,3,-6]}]},"steps":[["Convolve","逐輸入通道和卷積核座標相乘，加入該輸出通道的偏置。","Y[o,y,x] = b[o] + Σ X[c,y+i,x+j] · W[o,c,i,j]"]]},{"id":"flatten","label":"Flatten","group":"readout","parents":["conv"],"shape":[8],"axes":["F"],"walk":{"kind":"flatten","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","x":[10,13,5,17,12,3,3,-6]},"steps":[["Flatten","按照 C、H、W 順序攤平，相鄰的 W 座標仍然相鄰。","i = (cH+h)W+w"]]},{"id":"fc","label":"Fully Connected","group":"readout","parents":["flatten"],"shape":[2],"axes":["O"],"mac":{"kind":"linear","inputAxis":"F","outputAxis":"O","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward","traces":[{"out":0,"activation":[10,13,5,17,12,3,3,-6],"weight":[2,-1,0,1,-2,1,1,0],"bias":3,"expected":9},{"out":1,"activation":[10,13,5,17,12,3,3,-6],"weight":[-1,0,2,-2,1,0,1,1],"bias":-4,"expected":-29}]},"walk":{"kind":"linear","source":"Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward"},"steps":[["Dot Product","每個輸出神經元使用一整列權重和自己的偏置。","Y[o] = b[o] + Σ X[i] · W[o,i]"]]}],"inputs":["x"],"outputs":["fc"],"caseStudy":{"question":"這組輸入經過 CNN 和 FC，算出哪兩個分數？","finding":"Output 0 = 9，Output 1 = -29。兩者都是加上偏置後的原始分數。","evidence":"教學資料 · 固定輸入 [2, 4, 4] · NumPy 前向計算","actions":[{"label":"驗算整列輸出","node":"fc","view":"walk"},{"label":"追查八個輸入特徵","node":"flatten","view":"walk"}]},"stats":[[18,"每個卷積輸出的乘積"],[8,"每個 FC 輸出的乘積"]],"geometry":"卷積張量採 CHW 排列。每次播放完整計算所選的單一輸出。","spotlights":[{"id":"conv","label":"CNN"},{"id":"fc","label":"FC"}],"sources":["Teaching example（教學數據） · examples/mac_explorer.py · NumPy forward"],"canvas":[1280,540]}</script>
 <script>
 "use strict";
 const cleanPage=document.documentElement.cloneNode(true), M=JSON.parse(document.getElementById("model").textContent);
@@ -825,6 +850,7 @@ function fitPaintedLabels(plot){
  svg.setAttribute("viewBox",[left,top,right-left,bottom-top].join(" "));
 }
 function draw(spaced=null){
+ $("micro").restoreGeometry?.();document.body.dataset.scope=mode;
  $("caseStudy").hidden=!M.caseStudy||mode!=="all";$("stats").hidden=!!M.caseStudy&&mode==="all";
  activePort=null;motionView=null;
  $("scroll").classList.toggle("hid",mode==="operator");$("micro").classList.toggle("hid",mode!=="operator");
@@ -1277,7 +1303,7 @@ function drawMac(host,n){
  reset();return box;
 }
 
-// A frame is a spatial output, a flattened row, or one complete output projection.
+// Each frame traces one output row, a selected filter position, or a flattened row.
 async function walkValues(data){
  if(Array.isArray(data))return data;
  const bytes=Uint8Array.from(atob(data.gz),s=>s.charCodeAt(0));
@@ -1290,7 +1316,7 @@ function drawWalk(host,node){
  const box=part(host,"section","walk");box.tabIndex=-1;box.setAttribute("aria-label","Operator animation");
  const el=(p,tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt!==undefined)e.textContent=txt;p.append(e);return e};
  const S=(p,tag,attrs={},txt)=>{const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;p.append(e);return e};
- const titles={conv:["Filter Sweep","整張特徵圖掃描"],flatten:["Flatten","特徵圖展開"],linear:["Fully Connected","整列乘整欄"]};
+ const titles={conv:["Filter Sweep","整張特徵圖掃描"],flatten:["Flatten","特徵圖展開"],linear:["Matrix Multiplication","整列輸出"]};
  const head=el(box,"header","walk-head"),cap=el(head,"div",""),title=el(cap,"h3","",titles[kind][0]+" ");
  el(title,"small","","（"+titles[kind][1]+"）");el(cap,"div","walk-source",cfg.source);
  const selectors=el(head,"div","walk-selectors");
@@ -1309,9 +1335,9 @@ function drawWalk(host,node){
  let sequence=walkSequenceTarget===node.id;walkSequenceTarget=null;
  const chain=children.length===1?children[0]:null;
  const seqButton=chain?button(links,"▷ Play sequence（連播）","walk-chain"):null;
- for(const id of [...node.parents.filter(id=>nodes.get(id).walk),...children.map(n=>n.id)]){
-  const follow=button(links,(children.some(n=>n.id===id)?"→ ":"← ")+titles[nodes.get(id).walk.kind][0]);
-  follow.onclick=()=>{selectNode(id,"operator",true);const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"})};
+ for(const id of [...node.parents,...children.map(n=>n.id)]){
+  const follow=button(links,(children.some(n=>n.id===id)?"→ ":"← ")+(nodes.get(id).walk?titles[nodes.get(id).walk.kind][0]:nodes.get(id).label));
+  follow.onclick=()=>{selectNode(id,"operator",true);const panel=$("micro").querySelector(".walk");panel?.showWalk?.();$("micro").scrollIntoView({block:"start"})};
  }
  const mint="#80efc9",violet="#c0a5ff",amber="#ffcb88",muted="#aac0c4";
  const txt=(p,x,y,str,color="#dfebed",size=15,bold=false,anchor="start")=>S(p,"text",{x,y,fill:color,"font-size":size,"font-weight":bold?700:500,"text-anchor":anchor},str);
@@ -1357,9 +1383,9 @@ function drawWalk(host,node){
    if(sequence&&nextFilter?.())return;
    if(sequence&&chain){walkSequenceTarget=chain.id;selectNode(chain.id,"operator");const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"});panel.playWalk()}
    sequence=false;
-  },(kind==="conv"?370:1000)/Number(speed.value));
+  },(kind==="conv"?370:kind==="linear"?1800:1000)/Number(speed.value));
  }
- function start(){if(timer)return;if(!ready){pendingPlay=true;return}stop();if(total<2&&!sequence)return;if(f===total-1){f=0;show()}play.textContent="Ⅱ Pause（暫停）";play.setAttribute("aria-pressed","true");tick()}
+ function start(){if(timer)return;if(!ready){pendingPlay=true;return}stop();if(kind==="linear"&&f!==total-1)show();if(total<2&&!sequence&&kind!=="linear")return;if(f===total-1){f=0;show()}play.textContent="Ⅱ Pause（暫停）";play.setAttribute("aria-pressed","true");tick()}
  box.playWalk=start;box.pauseWalk=stop;
  if(seqButton)seqButton.onclick=()=>{stop();sequence=true;f=0;if(ready)show();start()};
  const seek=i=>{stop();if(!ready)return;f=Math.max(0,Math.min(total-1,i));show()};
@@ -1373,8 +1399,18 @@ function drawWalk(host,node){
   cfg.filters.forEach((v,i)=>opt(filter,i,"o = "+v.o));let ww,yy,inPic,outPic,slot,local,offset;
   filter.selectedIndex=saved?.filter??0;
   let restoreChannel=saved?.channel;
-  box.captureWalk=()=>ready?{frame:f,filter:filter.selectedIndex,channel:channel.value}:null;
-  total=oh*ow;
+  const link=new URLSearchParams(location.hash.slice(1)),granularity=select("Frame（每幀範圍）");
+  opt(granularity,"row","Output row（整列）");opt(granularity,"position","Filter position（單一視窗）");
+  granularity.value=saved?.unit??(link.get("layer")===node.id&&["walk","mac"].includes(link.get("view"))?"position":"row");
+  let byRow=granularity.value==="row";total=byRow?oh:oh*ow;
+  box.captureWalk=()=>ready?{frame:f,filter:filter.selectedIndex,channel:channel.value,unit:granularity.value}:null;
+  granularity.onchange=()=>{stop();byRow=granularity.value==="row";f=byRow?Math.floor(f/ow):f*ow;total=byRow?oh:oh*ow;if(ready)show()};
+  const usedColumns=new Set();
+  for(let ox=0;ox<ow;ox++)for(let dx=0;dx<kw;dx++){
+   const col=ox*k.stride[1]-k.pad[1]+dx*k.dilation[1];if(col>=0&&col<W)usedColumns.add(col);
+  }
+  const runs=[];
+  for(const col of [...usedColumns].sort((a,b)=>a-b)){const last=runs.at(-1);if(last&&last[1]===col)last[1]++;else runs.push([col,col+1])}
   function inputImage(){const ch=offset+local,plane=x.subarray?x.subarray(ch*H*W,(ch+1)*H*W):x.slice(ch*H*W,(ch+1)*H*W);
    inPic=cfg.rgb&&channel.value==="rgb"?raster(x,H,W,"80efc9",true):raster(plane,H,W,"80efc9")}
   async function change(){
@@ -1391,7 +1427,7 @@ function drawWalk(host,node){
   nextFilter=()=>{if(Number(filter.value)+1>=cfg.filters.length)return false;filter.selectedIndex++;f=0;pendingPlay=true;change().catch(fail);return true};
   function connect(x,y,ex,ey,ink){path(svg,"M"+x+" "+y+" C"+(x+48)+" "+y+" "+(ex-48)+" "+ey+" "+ex+" "+ey,ink,1.7,"6 4")}
   paint=()=>{
-   const row=Math.floor(f/ow),col=f%ow,iy=row*k.stride[0]-k.pad[0],ix=col*k.stride[1]-k.pad[1],sy=kh+(kh-1)*(k.dilation[0]-1),sx=kw+(kw-1)*(k.dilation[1]-1);
+   const row=byRow?f:Math.floor(f/ow),col=byRow?0:f%ow,iy=row*k.stride[0]-k.pad[0],ix=col*k.stride[1]-k.pad[1],sy=kh+(kh-1)*(k.dilation[0]-1),sx=kw+(kw-1)*(k.dilation[1]-1);
    label(32,"Input Activation","[C, H, W]   "+C+" × "+H+" × "+W,mint);label(397,"Convolution Filter","[I, Kh, Kw]   "+k.weight[1]+" × "+kh+" × "+kw,violet);label(720,"Output Feature Map","[O, H, W]   "+axisSize(node,"C")+" × "+oh+" × "+ow,amber);
    const pw=208,ph=172,px=36,py=116,ox=722,oy=116;
    const srcPlane=plate(px,py,pw,ph,C,mint);image(srcPlane,pw,ph,inPic);
@@ -1402,28 +1438,42 @@ function drawWalk(host,node){
    }
    const a=Math.max(0,ix)*pw/W,b=Math.max(0,iy)*ph/H,w=(Math.min(W,ix+sx)-Math.max(0,ix))*pw/W,h=(Math.min(H,iy+sy)-Math.max(0,iy))*ph/H;
    const mx=a+w/2,my=b+h/2;
-   if(w>=4&&h>=4){
+   if(!byRow&&w>=4&&h>=4){
     const dz=Math.min(6,w/4,h/4);
     S(srcPlane,"path",{d:"M"+a+" "+b+" l"+dz+" "+(-dz)+" h"+w+" l"+(-dz)+" "+dz+" Z",fill:"#c8a9ff99",stroke:violet,"stroke-width":1});
     S(srcPlane,"path",{d:"M"+(a+w)+" "+b+" l"+dz+" "+(-dz)+" v"+h+" l"+(-dz)+" "+dz+" Z",fill:"#886bcb88",stroke:violet,"stroke-width":1});
    }
+   if(byRow){
+    for(let dy=0;dy<kh;dy++){
+     const y=iy+dy*k.dilation[0];if(y<0||y>=H)continue;
+     for(const [left,right] of runs)rect(srcPlane,left*pw/W,y*ph/H,(right-left)*pw/W,ph/H,"#67ffc448",mint);
+    }
+   }else{
    path(srcPlane,"M0 "+my+" H"+pw+" M"+mx+" 0 V"+ph,"#dafff0",1,"3 4");rect(srcPlane,a,b,Math.max(1,w),Math.max(1,h),"#67ffc442","#fff",{"stroke-width":2});
    S(srcPlane,"circle",{cx:mx,cy:my,r:Math.max(6,Math.min(13,w/2)),stroke:mint,fill:"none","stroke-width":1});
-   connect(px+mx+.23*my,py-.12*mx+.95*my,414,166,mint);
+   }
+   connect(px+(byRow?pw/2:mx)+.23*my,py-.12*mx+.95*my,414,166,mint);
    const kernel=plate(402,137,142,96,k.weight[1],violet);
    cells(kernel,ww.slice(local*kh*kw,(local+1)*kh*kw),kh,kw,142,96,violet,0,"all");
    const target=plate(ox,oy,pw,ph,axisSize(node,"C"),amber);image(target,pw,ph,outPic);
    const cw=pw/ow,ch=ph/oh;
-   rect(target,0,(row+1)*ch,pw,Math.max(0,ph-(row+1)*ch),"#101820aa");rect(target,(col+1)*cw,row*ch,Math.max(0,pw-(col+1)*cw),ch,"#101820aa");
+   rect(target,0,(row+1)*ch,pw,Math.max(0,ph-(row+1)*ch),"#101820aa");if(!byRow)rect(target,(col+1)*cw,row*ch,Math.max(0,pw-(col+1)*cw),ch,"#101820aa");
    if(oh<=7&&ow<=8)for(let y=0;y<oh;y++)for(let x0=0;x0<ow;x0++){
     rect(target,x0*cw,y*ch,cw,ch,"#11182166","#dab78366");txt(target,(x0+.5)*cw,(y+.5)*ch+5,value(yy[y*ow+x0]),"#fff",18,true,"middle");
    }
-   const tx=(col+.5)*cw,ty=(row+.5)*ch;
-   path(target,"M0 "+ty+" H"+pw+" M"+tx+" 0 V"+ph,amber,1,"3 4");rect(target,col*cw,row*ch,cw,ch,"#ffcb8870","#fff",{"stroke-width":2});
+   const tx=byRow?pw/2:(col+.5)*cw,ty=(row+.5)*ch;
+   path(target,"M0 "+ty+" H"+pw+" M"+tx+" 0 V"+ph,amber,1,"3 4");rect(target,col*cw,row*ch,byRow?pw:cw,ch,"#ffcb8870","#fff",{"stroke-width":2});
    connect(566,175,ox+tx+.23*ty,oy-.12*tx+.95*ty,amber);
    const picker=rect(target,0,0,pw,ph,"transparent","none",{"data-pick":"output"});
-   picker.onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(target.getScreenCTM().inverse());seek(Math.min(oh-1,Math.max(0,Math.floor(p.y/ch)))*ow+Math.min(ow-1,Math.max(0,Math.floor(p.x/cw))))};
-   txt(svg,34,300,"W →     H ↓     C ↗",muted,13);txt(svg,395,280,"W["+slot.o+", "+local+", :, :]",violet,15,true);txt(svg,720,300,"Y["+slot.o+", "+row+", "+col+"] = "+value(yy[f]),amber,15,true);
+   picker.onclick=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(target.getScreenCTM().inverse());const y=Math.max(0,Math.min(oh-1,Math.floor(p.y/ch)));seek(byRow?y:y*ow+Math.min(ow-1,Math.max(0,Math.floor(p.x/cw))))};
+   txt(svg,34,300,"W →     H ↓     C ↗",muted,13);txt(svg,395,280,"W["+slot.o+", "+local+", :, :]",violet,15,true);txt(svg,720,300,byRow?("Y["+slot.o+", "+row+", :] · "+ow+" values"):"Y["+slot.o+", "+row+", "+col+"] = "+value(yy[f]),amber,15,true);
+   if(byRow){
+    const dest=Array.from(yy.slice(row*ow,(row+1)*ow));
+    name.textContent="Output row · Y["+slot.o+", "+row+", :]";
+    eq.textContent="Y["+slot.o+", "+row+", :] = ["+dest.map(value).join(", ")+"]";
+    meta.textContent=ow+" 個輸出位置共用 W["+slot.o+", :, :, :]，每個位置累加 "+k.weight[1]*kh*kw+" 項乘積與偏置 "+slot.bias+(cfg.post?"，再經 "+cfg.post:"")+"。Stride "+k.stride.join(" × ")+" · Padding "+k.pad.join("/")+" · Dilation "+k.dilation.join(" × ");
+    return;
+   }
    let sum=slot.bias,part=0;const iv=[],wv=[];
    for(let c=0;c<k.weight[1];c++)for(let y=0;y<kh;y++)for(let j=0;j<kw;j++){
     const vY=iy+y*k.dilation[0],vX=ix+j*k.dilation[1],val=vY<0||vX<0||vY>=H||vX>=W?0:x[((offset+c)*H+vY)*W+vX],weight=ww[(c*kh+y)*kw+j];
@@ -1456,17 +1506,17 @@ function drawWalk(host,node){
   };loaded();
  }
  function linear(){
-  const traces=node.mac.traces,x=traces[0].activation,I=x.length,O=traces.length;total=O;
-  const matrix=Array.from({length:I*O},(_,i)=>traces[i%O].weight[Math.floor(i/O)]);
+  const traces=node.mac?.traces;
+  const matrix=cfg.matrix||{x:[traces[0].activation],weight:traces.map(t=>t.weight),bias:traces.map(t=>t.bias),output:[traces.map(t=>t.expected)]};
+  total=matrix.x.length;
+  svg.hidden=true;svg.style.display="none";vp.classList.add("fc-viewport");box.classList.add("fc-walk");
+  const render=drawFCMatrix(vp,matrix);
   paint=()=>{
-   const t=traces[f];label(32,"Activation Row","X [1, I]   1 × "+I,mint);label(417,"Weight Columns","Wᵀ [I, O]   "+I+" × "+O,violet);label(760,"Output Vector","Y [1, O]   1 × "+O,amber);
-   const row=plate(24,169,310,51,1,mint);cells(row,x,1,I,310,51,mint,0,"all");
-   const w=plate(426,108,142,181,1,violet);cells(w,matrix,I,O,142,181,violet,f,"column");
-   const out=plate(763,166,180,55,1,amber);cells(out,traces.map(t=>t.expected),1,O,180,55,amber,f,"cell");
-   path(svg,"M351 182 Q386 155 421 177",mint,2,"6 4");path(svg,"M606 174 Q680 120 752 177",amber,2,"6 4");
-   txt(svg,750,250,"y["+t.out+"] = "+value(t.expected),amber,23,true);txt(svg,425,310,"column "+t.out,violet,14,true);
-   name.textContent="Output neuron "+t.out;eq.textContent="X[0, :] · Wᵀ[:, "+t.out+"] + "+t.bias+" = "+value(t.expected);
-   meta.textContent="["+x.join(", ")+"] · ["+t.weight.join(", ")+"] + ("+t.bias+") = "+value(t.expected);
+   render(f);
+   const scores=matrix.output[f];
+   name.textContent="Activation Row · X["+f+", :]";
+   eq.textContent="X["+f+", :] × Wᵀ + b = Y["+f+", :] = ["+scores.map(value).join(", ")+"]";
+   meta.textContent="同一列的 "+matrix.weight[0].length+" 個特徵，同時與 "+scores.length+" 個輸出欄做內積。每欄加上自己的偏置後，寫入同一列輸出。";
   };loaded();
  }
  function fail(e){el(box,"p","walk-error","資料載入失敗 · "+e.message);play.disabled=true}
@@ -1475,6 +1525,73 @@ function drawWalk(host,node){
  const link=new URLSearchParams(location.hash.slice(1));
  if(!reduced.matches&&link.get("layer")===node.id&&["walk","mac"].includes(link.get("view"))&&link.get("from")!=="case")requestAnimationFrame(()=>{if(box.isConnected&&box.getClientRects().length)start()});
  return box;
+}
+
+// W is stored [O,I]. The displayed right operand is Wᵀ [I,O].
+function drawFCMatrix(host,{x,weight,bias,output}){
+ const rows=x.length,inputs=x[0].length,outputs=weight.length;
+ const tones=["#bfa6ff","#ffc187","#89d9ff","#e9a9cc"];
+ const tone=o=>tones[o%tones.length];
+ const number=v=>Number.isInteger(v)?String(v):String(Number(v.toPrecision(6)));
+ const board=part(host,"div","fc-board"),audit=part(host,"div","fc-products");
+ const axis=(figure,text)=>part(figure,"figcaption","fc-axis",text);
+ function matrix(kind,symbol,label,h,w,at){
+  const figure=part(board,"figure","fc-matrix fc-"+kind);figure.dataset.matrix=kind;
+  const caption=part(figure,"div","fc-title");part(caption,"b","",symbol);part(caption,"span","",label);
+  part(figure,"div","fc-dim",h+" × "+w);
+  const surface=part(figure,"div","fc-grid");
+  const large=h>24||w>24;
+  if(large){
+   const canvas=part(surface,"canvas","fc-heat");canvas.width=w;canvas.height=h;
+   canvas.setAttribute("role","img");canvas.setAttribute("aria-label",symbol+" "+h+" × "+w+" 完整矩陣熱圖");
+   const ctx=canvas.getContext("2d"),pixels=ctx.createImageData(w,h);let max=1;
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++)max=Math.max(max,Math.abs(at(r,c)));
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){
+    const v=at(r,c),bright=Math.round(50+205*Math.abs(v)/max),index=4*(r*w+c);
+    pixels.data.set(v<0?[bright,75,110,255]:[55,bright,170,255],index);
+   }
+   ctx.putImageData(pixels,0,0);
+   const band=part(surface,"div","fc-band");band.hidden=kind==="weight";
+   axis(figure,kind==="weight"?"↓ Input feature · → Output":"↓ Batch · → "+(kind==="x"?"Input feature":"Output"));
+   const pending=kind==="y"?part(surface,"div","fc-pending"):null;
+   return row=>{band.style.top=(100*row/h)+"%";band.style.height=(100/h)+"%";if(pending)pending.style.top=(100*(row+1)/h)+"%"};
+  }
+  const table=part(surface,"table","");table.setAttribute("aria-label",symbol+" "+h+" × "+w);
+  const head=ui("tr",ui("thead",table));ui("th",head,"");
+  for(let c=0;c<w;c++){
+   const item=ui("th",head,String(c));item.scope="col";if(kind!=="x")item.style.setProperty("--col",tone(c));
+  }
+  const body=ui("tbody",table),lines=[];
+  for(let r=0;r<h;r++){
+   const tr=ui("tr",body);lines.push(tr);const index=ui("th",tr,String(r));index.scope="row";
+   for(let c=0;c<w;c++){const cell=ui("td",tr,number(at(r,c)));cell.dataset.value=at(r,c);if(kind!=="x")cell.style.setProperty("--col",tone(c))}
+  }
+  axis(figure,kind==="weight"?"↓ Input feature · → Output":"↓ Batch · → "+(kind==="x"?"Input feature":"Output"));
+  return row=>lines.forEach((line,i)=>{line.dataset.state=kind==="weight"?"column":i===row?"active":i<row?"done":"pending"});
+ }
+ const activateX=matrix("x","X","Activation（輸入）",rows,inputs,(r,c)=>x[r][c]);
+ part(board,"span","fc-sign","×");
+ const activateW=matrix("weight","Wᵀ","Weight（轉置權重）",inputs,outputs,(r,c)=>weight[c][r]);
+ part(board,"span","fc-sign fc-equals","+ b =");
+ const activateY=matrix("y","Y","Output（輸出）",rows,outputs,(r,c)=>output[r][c]);
+ const biasLine=part(board.querySelector(".fc-weight"),"div","fc-bias","b = ["+bias.map(number).join(", ")+"]");
+ biasLine.title="每一列共用的輸出偏置";
+ const equations=part(audit,outputs>8?"details":"div","fc-equations");
+ if(outputs>8)ui("summary",equations,"展開 "+outputs+" 個輸出欄的數值");
+ const lines=part(equations,"div","fc-lines");
+ return row=>{
+  activateX(row);activateW(row);activateY(row);lines.replaceChildren();
+  for(let o=0;o<outputs;o++){
+   const p=part(lines,"div","fc-dot");p.style.setProperty("--col",tone(o));
+   part(p,"b","","Y["+row+", "+o+"]");
+   const terms=x[row].map((v,i)=>v*weight[o][i]);
+   const dot=terms.reduce((a,b)=>a+b,0);
+   const label=part(p,"span","",inputs<=16?"Σ ["+terms.map(number).join(", ")+"]":inputs+" 項乘積和 = "+number(dot));
+   label.title="X["+row+", :] · Wᵀ[:, "+o+"]";
+   part(p,"strong","","+ ("+number(bias[o])+") = "+number(output[row][o]));
+  }
+  board.classList.remove("fc-write");void board.offsetWidth;board.classList.add("fc-write");
+ };
 }
 
 // K indexes the reduction dimension. Work tiles change scheduling, not the captured tensors.
@@ -2008,13 +2125,18 @@ let selectedStep=0,elementIndex=0;
 const opTrail=[];
 const axisSize=(n,k)=>n.shape[axes(n).indexOf(k)];
 function part(parent,name,cls,text){const e=ui(name,parent,text);e.className=cls;return e}
+function tracedBatch(n){
+ const prev=opTrail.at(-1),consumer=prev&&nodes.get(prev.id);
+ if(consumer?.parents[0]!==n.id||!consumer?.walk?.matrix||!prev.walk)return null;
+ return {index:prev.walk.frame,values:consumer.walk.matrix.x[prev.walk.frame]};
+}
 function outerRail(parent,n){
  for(const k of geometry(n).outer){
   const size=axisSize(n,k),rail=part(parent,"div","outer-rail"),s=el("svg",rail,{viewBox:"0 0 86 19",role:"img","aria-label":k+" 外部索引軸","data-axis":k});
   el("path",s,{d:"M4 10 H79 M74 6 L80 10 L74 14",stroke:"#8cacc2",fill:"none"});
   const count=typeof size==="number"?Math.min(5,size):4;
   for(let j=0;j<count;j++)el("circle",s,{cx:8+j*13,cy:10,r:2.5,fill:j?"#7691a6":"#a7e4d4"});
-  putTerm(ui("span",rail),k+" · "+(k==="B"?"Batch（批次）":"Outer Index（外部索引）")+" = "+size+" · Slice（切片） "+k.toLowerCase()+" = 0");
+  putTerm(ui("span",rail),k+" · "+(k==="B"?"Batch（批次）":"Outer Index（外部索引）")+" = "+size+" · Slice（切片） "+k.toLowerCase()+" = "+(k==="B"?(tracedBatch(n)?.index??0):0));
  }
 }
 function concatRanges(n,parents){
@@ -2053,7 +2175,7 @@ function showOperator(){
  const host=$("micro");host.replaceChildren();
  const head=part(host,"div","op-header"),name=ui("div",head);
  part(name,"div","eyebrow",groups.get(gid).label+"　/　#"+n.id);ui("h2",name,title);
- const back=ui("button",name,opTrail.length?"← #"+opTrail.at(-1).id:"← Stage（回區段）");back.id="opBack";back.title="Esc · 返回上一個檢視";back.onclick=goUp;
+ const back=ui("button",name,opTrail.length?"← #"+opTrail.at(-1).id:"← Stage（回區段）");back.id="opBack";back.hidden=!opTrail.length;back.title="Esc · 返回上一個檢視";back.onclick=goUp;
  part(head,"div","shape-tag",axes(n).join(" · ")+"　 "+dim(n));
  if(M.caseStudy&&new URLSearchParams(location.hash.slice(1)).get("from")==="case"){
   const result=part(host,"a","case-back","← 回到分析問題");result.href="#analysis";
@@ -2066,39 +2188,12 @@ function showOperator(){
   const digits=percent>0&&percent<.1?"<0.1":percent>99.9&&percent<100?">99.9":Number(percent.toFixed(1));
   return label+" · "+digits+"%";
  });
- const hasVector=n.walk&&["conv","linear"].includes(n.walk.kind);
- const tabs=hasVector?part(host,"nav","vec-tabs"):null;
+ const hasVector=n.walk&&(n.walk.kind==="conv"||(n.walk.kind==="linear"&&n.mac));
  const flow=n.walk?.kind==="conv"?drawDataflow(host,n):null;
  const array=flow?drawPEArray(host,n):null;
  const vector=hasVector?drawVector(host,n):null;
  const walk=n.walk?drawWalk(host,n):null;
- if(tabs){
-  tabs.setAttribute("aria-label","計算動畫");
-  const vb=ui("button",tabs,"Vector MAC（向量乘加）"),wb=ui("button",tabs,n.walk.kind==="conv"?"Filter Sweep（空間掃描）":"Matrix View（矩陣全圖）");
-  const fb=flow?ui("button",tabs,"Convolution Dataflow（卷積資料流）"):null;
-  const ab=array?ui("button",tabs,"PE Array（三種排程並排）"):null;
-  if(fb)tabs.prepend(ab,fb);
-  function choose(which,animate){
-   if(flow){flow.hidden=which!==flow;flow.pauseFlow();fb.setAttribute("aria-pressed",String(which===flow))}
-   vector.hidden=which!==vector;walk.hidden=which!==walk;vb.setAttribute("aria-pressed",String(which===vector));wb.setAttribute("aria-pressed",String(which===walk));
-   vector.pauseVector();walk.pauseWalk();
-   if(array){array.hidden=which!==array;array.pausePE();ab.setAttribute("aria-pressed",String(which===array))}
-   if(which===array&&array)array.preparePE(animate);
-   else if(which===flow)flow.prepareFlow(animate);
-   else if(which===vector){vector.prepareVector();if(animate)vector.playVector()}
-   else if(animate)walk.playWalk();
-  }
-  if(ab){ab.onclick=()=>choose(array,!reduced.matches);array.showPE=()=>choose(array,!reduced.matches)}
-  if(fb){fb.onclick=()=>choose(flow,!reduced.matches);flow.showFlow=()=>choose(flow,false)}
-  vb.onclick=()=>choose(vector,!reduced.matches);wb.onclick=()=>choose(walk,!reduced.matches);
-  walk.showWalk=()=>choose(walk,false);vector.showVector=()=>choose(vector,false);
-  const query=new URLSearchParams(location.hash.slice(1)),view=query.get("layer")===n.id?query.get("view"):null;
-  const chosen=view==="pe"&&array?array:view==="lanes"?vector:["dataflow","vector"].includes(view)?flow||vector:walk;
-  choose(chosen,Boolean(view)&&query.get("from")!=="case"&&!reduced.matches&&view!=="terms");
- }
- let scalarHost=host;
- if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}
- const mac=n.mac?drawMac(scalarHost,n):null;
+ const mac=n.mac?drawMac(host,n):null;
  const analysis=part(host,"div","operator-analysis");
  compareAxes(analysis,n,parents);
  part(analysis,"section","formula-card");displayFormula(operatorFormula(n,n.views?.[0],selectedStep));
@@ -2115,6 +2210,8 @@ function showOperator(){
   const b=ui("button",row,"追溯 ↗");b.setAttribute("aria-label","追溯 "+p.id);b.onclick=()=>selectNode(p.id,"operator",true);
   operandRows.push({p,figure,caption,color,role,row,pick});
  }
+ const batch=tracedBatch(n);
+ if(batch)part(inputs,"p","traced-row","X["+batch.index+", :] = ["+batch.values.join(", ")+"]");
  if(!parents.length)part(inputs,"div","sample",n.note||(external?"推論入口":"此節點沒有上游張量"));
  if(add&&n.skipParent)residualDiagram(inputs,n,parents);
  let art;motionView=null;
@@ -2170,11 +2267,6 @@ function showOperator(){
   go.onclick=()=>selectNode(select?.value??next[0],"operator",true);
  }
  host.append(analysis);
- const sectionNav=part(head,"nav","op-sections");sectionNav.setAttribute("aria-label","算子檢視位置");
- for(const [label,section] of [[walk?"Animation（完整運算）":"MAC（逐項乘加）",tabs||walk||mac],[branchFlow?"Flow（資料流）":"Inputs（輸入來源）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
-  if(!section||section.hidden)continue;
-  const jump=ui("button",sectionNav,label);jump.onclick=()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"})};
- }
  let steps=n.steps||M.algorithms?.[n.method||n.op];
  if(!steps&&n.op==="concat"&&n.concatAxis){steps=[["確認形狀","各路輸入沿 "+n.concatAxis+" 軸依序拼接，其他軸須一致。",""],["串接輸入","輸出在拼接軸上的長度等於所有輸入在該軸上的長度總和。",""]]}
  if(!steps&&add)steps=[["對齊座標","各路張量使用相同的維度順序與尺寸。",""],["逐元素相加","同一個座標的值相加，輸出保留原形狀。","Y[i] = Σ Xⱼ[i]"]];
@@ -2183,6 +2275,45 @@ function showOperator(){
   function pick(i){selectedStep=i;if(!n.views?.length&&!amounts)displayFormula(operatorFormula(n,null,i));[...buttons.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));expl.replaceChildren();ui("p",expl,technicalProse(steps[i][1]));if(steps[i][2])ui("code",expl,steps[i][2])}
   steps.forEach((s,i)=>{const b=ui("button",buttons,(i+1)+"　"+termName(s[0]));b.onclick=()=>pick(i)});pick(Math.min(selectedStep,steps.length-1));
  }else{part(host,"p","step-text",n.note||"目前可核對此層的輸入、輸出與張量形狀。")}
+ const picker=part(head,"label","op-picker","View（檢視） ");
+ const select=ui("select",picker);select.id="opView";
+ const pages=new Map(),geometryPanel=part(host,"section","operator-geometry");
+ const movable=[document.querySelector(".studio"),$("signature"),$("nodeNote"),$("facts")];
+ const homes=movable.map(item=>[item.parentNode,item.nextSibling]);
+ host.restoreGeometry=()=>movable.forEach((item,i)=>{if(item.parentNode===geometryPanel)homes[i][0].insertBefore(item,homes[i][1])});
+ host.addView=(key,label,elements,onOpen)=>{
+  const items=elements.filter(Boolean);if(!items.length)return;
+  for(const item of items)item.hidden=true;
+  pages.set(key,{items,onOpen});ui("option",select,label).value=key;
+ };
+ host.setView=(key,animate=false)=>{
+  if(!pages.has(key))return;
+  host.restoreGeometry();walk?.pauseWalk();vector?.pauseVector();array?.pausePE();flow?.pauseFlow();
+  if(mac?.querySelector(".mac-play")?.getAttribute("aria-pressed")==="true")mac.querySelector(".mac-play").click();
+  for(const [id,page] of pages)for(const item of page.items)item.hidden=id!==key;
+  host.dataset.view=key;select.value=key;pages.get(key).onOpen?.(animate);
+ };
+ host.addView("walk",n.walk?.kind==="conv"?"Filter Sweep（全圖運算）":n.walk?.kind==="flatten"?"Flatten（展開整列）":"Matrix Product（整列矩陣乘法）",[walk],play=>{if(play)walk.playWalk()});
+ const family=analysis.querySelector(".family-view");
+ if(family)host.append(family);
+ host.addView("family","Operator Analysis（算子分析）",[family]);
+ host.addView("flow","Tensor Flow（輸入與下游）",[bench,host.querySelector(".merge-ribbon"),host.querySelector(".index-control"),host.querySelector(".mapping"),host.querySelector(".flow-next")]);
+ host.addView("geometry","Tensor Geometry（維度與立體檢視）",[geometryPanel],()=>geometryPanel.append(...movable));
+ host.addView("formula","Formula（公式與步驟）",[analysis,host.querySelector(".steps")||host.querySelector(":scope > .step-text")]);
+ host.addView("pe","PE Array（處理單元陣列）",[array],play=>array.preparePE(play));
+ host.addView("dataflow","Stationary Dataflow（資料流排程）",[flow],play=>flow.prepareFlow(play));
+ host.addView("lanes","Vector MAC（平行乘加）",[vector],play=>{vector.prepareVector();if(play)vector.playVector()});
+ host.addView("terms","Scalar Products（逐項驗算）",[mac]);
+ if(walk)walk.showWalk=()=>host.setView("walk");
+ if(array)array.showPE=()=>host.setView("pe",!reduced.matches);
+ if(flow)flow.showFlow=()=>host.setView("dataflow");
+ if(vector)vector.showVector=()=>host.setView("lanes");
+ select.onchange=()=>host.setView(select.value);
+ const q=new URLSearchParams(location.hash.slice(1)),linked=q.get("layer")===n.id?q.get("view"):null;
+ const wanted=linked==="row"?"walk":linked==="vector"?(flow?"dataflow":"lanes"):linked==="mac"?(walk?"walk":"terms"):linked;
+ const initial=walk?"walk":amounts?"flow":family?"family":"flow";
+ host.setView(pages.has(wanted)?wanted:initial,!!linked&&q.get("from")!=="case"&&!reduced.matches);
+
 }
 
 // Optional authored formula fields take the same path as built-in operator explanations.
@@ -2896,7 +3027,7 @@ scene.onkeydown=e=>{
 };
 
 for(const item of M.spotlights||[]){const id=typeof item==="string"?item:item.id,n=nodes.get(id);if(n){const b=ui("button",$("shortcuts"),(item.label||n.label)+"  #"+id+"  ↗");b.onclick=()=>{selectNode(id,"operator");if(item.view)document.querySelector('.family-tabs [data-kind="'+item.view+'"]')?.click();focusOperator()}}}
-for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>appearance.choose(button.dataset.mode);
+for(const button of $("appearance").querySelectorAll("button"))button.onclick=()=>{appearance.choose(button.dataset.mode);button.closest("details").open=false};
 appearance.apply();
 let lastCaseLink;
 if(M.caseStudy){
@@ -2914,17 +3045,15 @@ function openLinkedLayer(){
  }
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
- const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
- const vector=["pe","vector","dataflow","lanes"].includes(view)&&$("micro").querySelector(".pe-panel:not([hidden]),.df-panel:not([hidden]),.vector-panel:not([hidden])");
+ const view=query.get("view"),walk=(["walk","mac","row"].includes(view))&&$("micro").querySelector(".walk");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
  const family=[...$("micro").querySelectorAll(".family-tabs [data-kind]")].find(b=>b.dataset.kind===view);
- if(family)family.click();
+ if(family){$("micro").setView("family");family.click()}
  if(mac?.closest?.("details"))mac.closest("details").open=true;
- const target=family?.closest(".family-view")||vector||walk||mac;
  const back=$("micro").querySelector(".case-back");
- if(back&&target)target.before(back);
+
  back?.focus({preventScroll:true});
- (back||target||$("signature")).scrollIntoView();
+ $("micro").closest(".panel").scrollIntoView({block:"start"});
  if(!reduced.matches&&query.get("from")!=="case"){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
  return true;
 }

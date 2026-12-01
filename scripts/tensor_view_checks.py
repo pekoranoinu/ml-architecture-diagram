@@ -39,6 +39,22 @@ def validate_views(model, nodes):
         require(len(n["parents"]) == 1, "one activation input required")
         parent = nodes[n["parents"][0]]
         if walk["kind"] == "linear":
+            if "matrix" in walk:
+                matrix = walk["matrix"]
+                require(isinstance(matrix, dict) and len(parent["shape"]) == len(n["shape"]) == 2,
+                        "supply X[B,I] and Y[B,O]")
+                batch, inputs = parent["shape"]
+                rows, outputs = n["shape"]
+                require(all(integer(v) for v in (batch, inputs, outputs)) and rows == batch, "matrix dimensions disagree")
+                def dense(values, height, width):
+                    return isinstance(values, list) and len(values) == height and all(
+                        isinstance(row, list) and len(row) == width and all(number(v) for v in row) for row in values)
+                x, w, b, y = (matrix.get(k) for k in ("x", "weight", "bias", "output"))
+                require(dense(x, batch, inputs) and dense(w, outputs, inputs) and dense([b], 1, outputs)
+                        and dense(y, batch, outputs), "incomplete X, W, bias or Y")
+                require(all(isclose(sum(a * v for a, v in zip(row, w[o])) + b[o], y[i][o], rel_tol=1e-5, abs_tol=1e-6)
+                            for i, row in enumerate(x) for o in range(outputs)), "Y must equal X @ W.T + bias")
+                return
             mac = n.get("mac", {})
             require(mac.get("kind") == "linear", "supply complete linear projections")
             traces = mac["traces"]

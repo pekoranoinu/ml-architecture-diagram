@@ -1,0 +1,153 @@
+{
+  "title": "Batched Fully Connected",
+  "subtitle": "三筆輸入共用一組權重與偏置，每幀計算一整列輸出。",
+  "file": "fc_matrix",
+  "palette": {
+    "Input": "#80e3ca",
+    "FC": "#ae99ff"
+  },
+  "initial": "projection",
+  "inputs": [
+    "x"
+  ],
+  "outputs": [
+    "fc"
+  ],
+  "groups": [
+    {
+      "id": "input",
+      "label": "Input",
+      "family": "Input",
+      "output": "x"
+    },
+    {
+      "id": "projection",
+      "label": "Linear Projection",
+      "family": "FC",
+      "output": "fc"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "group": "input",
+      "label": "Input Matrix",
+      "parents": [],
+      "axes": [
+        "B",
+        "I"
+      ],
+      "shape": [
+        3,
+        4
+      ],
+      "op": "input"
+    },
+    {
+      "id": "fc",
+      "group": "projection",
+      "label": "Fully Connected",
+      "parents": [
+        "x"
+      ],
+      "axes": [
+        "B",
+        "O"
+      ],
+      "shape": [
+        3,
+        3
+      ],
+      "op": "linear",
+      "walk": {
+        "kind": "linear",
+        "source": "Teaching tensors（教學資料） · FP32 · X[B,I] × Wᵀ[I,O] + b[O]",
+        "matrix": {
+          "x": [
+            [
+              2,
+              1,
+              0,
+              3
+            ],
+            [
+              0,
+              -1,
+              2,
+              1
+            ],
+            [
+              1,
+              2,
+              -1,
+              0
+            ]
+          ],
+          "weight": [
+            [
+              1,
+              2,
+              0,
+              -1
+            ],
+            [
+              -2,
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              -1,
+              1
+            ]
+          ],
+          "bias": [
+            1,
+            -2,
+            0
+          ],
+          "output": [
+            [
+              2,
+              0,
+              4
+            ],
+            [
+              -2,
+              2,
+              -2
+            ],
+            [
+              6,
+              -5,
+              3
+            ]
+          ]
+        }
+      },
+      "formula": {
+        "expression": "Y = X Wᵀ + b",
+        "explanation": "每一列是一筆輸入。所有輸出欄同時與該列做內積，再各自加上對應偏置。"
+      }
+    }
+  ],
+  "stats": [],
+  "geometry": "X 的列是樣本，Wᵀ 的欄是輸出神經元，Y 的第 i 列對應第 i 筆樣本。",
+  "sources": [
+    "examples/fc_matrix_explorer.json · 教學矩陣；產生 HTML 時逐列驗算。"
+  ],
+  "caseStudy": {
+    "question": "一整列 Activation 如何同時產生三個輸出？",
+    "finding": "第一筆得到 [2, 0, 4]。三筆輸入共用同一組權重，依序寫入 3 × 3 輸出矩陣。",
+    "evidence": "完整教學矩陣 · X [3,4] · Wᵀ [4,3] · b [3]",
+    "actions": [
+      {
+        "label": "播放整列矩陣乘法",
+        "node": "fc",
+        "view": "walk"
+      }
+    ]
+  }
+}

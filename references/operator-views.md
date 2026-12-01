@@ -38,11 +38,11 @@ K is the total reduction dimension. A convolution flattens local input channel, 
 
 ## Whole-operator animation
 
-Use `#layer=NODE_ID&view=walk` for the spatial overview. The [runnable CNN → Flatten → FC example](../examples/mac_explorer.py) supplies all three animations from one forward pass. Keep scalar terms in the expandable detail or link directly with `view=terms`.
+Use `#layer=NODE_ID&view=walk` for the spatial overview. The [runnable CNN → Flatten → FC example](../examples/mac_explorer.py) supplies all three animations from one forward pass. Use the operator view selector for scalar terms or link directly with `view=terms`. A convolution opened from the graph starts with a whole output row. `view=row` shares this mode and `view=walk` opens the individual filter-position sweep.
 
 - For a Conv2d layer with a kernel view, set `walk.kind` to `conv` and supply the complete CHW activation as `x`. Each item in `filters` contains the output channel `o`, its `bias`, flattened IHW weights `w`, and the entire post-operator HW plane `out`. Supply the captured input in `source` and the fused output name in `post` where appropriate. The sweep traverses output positions in row-major order, uses the actual stride, dilation, groups and zero padding, and sums every contributing input channel. Set `rgb: true` for RGB byte input.
 - For CHW → F Flatten, set `walk.kind` to `flatten` and supply `source` and the flattened CHW values in `x`. Each frame moves a complete W row to its contiguous vector interval.
-- For a dense projection, set `walk.kind` to `linear` and supply `source` plus one `mac` trace per output, ordered by output index and sharing the same input. The displayed Wᵀ columns are the stored output weight rows. Each frame evaluates a whole dot product.
+- For a dense projection, set `walk.kind` to `linear` and supply `source` plus one `mac` trace per output, ordered by output index and sharing the same input. The displayed Wᵀ columns are the stored output weight rows. Each frame evaluates the activation row against all output columns and writes a full output row. For multiple samples provide the complete `walk.matrix` as documented in [the explorer format](tensor-explorer.md).
 
 Buffers accept flat numeric arrays or `{"dtype":"uint8","gz":"..."}` with base64-encoded gzip bytes, using `uint8`, `int8` or little-endian signed 16-bit `<i2`. Explicitly identify the recorded sample, supported channels and postprocessing rule. When building a detection replay, retain the candidate index and raw fields before NMS so each retained box can link back to its originating head, anchor and grid cell.
 
