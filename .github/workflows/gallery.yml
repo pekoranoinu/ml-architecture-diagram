@@ -32,7 +32,7 @@ jobs:
           New-Item -ItemType Directory -Force dist/gallery | Out-Null
           Copy-Item -LiteralPath examples/gallery/signal-flow.webp, examples/gallery/llm-quantization-walkthrough.webp -Destination dist/gallery
           python scripts/refresh_gallery.py dist/gallery
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/gallery
 
@@ -62,4 +62,4 @@ jobs:
       - name: Publish gallery
         id: pages
         if: steps.revision.outputs.current == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
