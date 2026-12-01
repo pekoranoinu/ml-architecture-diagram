@@ -92,7 +92,8 @@ def observe_analysis(page, root):
     page.goto((root / "batch.html").as_uri() + "#analysis")
     page.locator("#caseActions a").first.click()
     panel = page.locator(".fc-walk")
-    assert panel.locator("table").count() == 3
+    expect(panel).to_have_attribute("data-ready", "true")
+    expect(panel.locator("table")).to_have_count(3)
     weight = panel.locator(".fc-weight tbody tr").evaluate_all("rs=>rs.map(r=>[...r.querySelectorAll('td')].map(x=>+x.textContent))")
     results = []
     for i in range(3):
