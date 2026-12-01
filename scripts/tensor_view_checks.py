@@ -1,5 +1,7 @@
 """Validate optional operator views against the same graph used for rendering."""
-from math import isclose, isfinite
+import base64
+import gzip
+from math import isclose, isfinite, prod
 
 def validate_views(model, nodes):
     def integer(x):
@@ -14,6 +16,54 @@ def validate_views(model, nodes):
     def extent(node, axis):
         axes = node.get("axes", model.get("axes", []))
         return node["shape"][axes.index(axis)] if axis in axes else None
+
+    def walk_buffer(data, size):
+        if isinstance(data, list):
+            return len(data) == size and all(number(v) for v in data)
+        widths = {"uint8": 1, "int8": 1, "<i2": 2}
+        if not isinstance(data, dict) or data.get("dtype") not in widths:
+            return False
+        try:
+            raw = gzip.decompress(base64.b64decode(data["gz"], validate=True))
+        except (KeyError, TypeError, ValueError, OSError, EOFError):
+            return False
+        return len(raw) == size * widths[data["dtype"]]
+
+    def check_walk(n):
+        walk = n["walk"]
+        def require(ok, message):
+            if not ok:
+                raise ValueError(f"{n['id']} / walk: {message}")
+        require(isinstance(walk, dict) and walk.get("kind") in ("conv", "linear", "flatten")
+                and isinstance(walk.get("source"), str) and walk["source"].strip(), "supply kind and captured input source")
+        require(len(n["parents"]) == 1, "one activation input required")
+        parent = nodes[n["parents"][0]]
+        if walk["kind"] == "linear":
+            mac = n.get("mac", {})
+            require(mac.get("kind") == "linear", "supply complete linear projections")
+            traces = mac["traces"]
+            require([t["out"] for t in traces] == list(range(extent(n, mac["outputAxis"])))
+                    and all(t["activation"] == traces[0]["activation"] for t in traces),
+                    "supply every column in order for the same activation row")
+            return
+        shape = [extent(parent, ax) for ax in ("C", "H", "W")]
+        require(all(integer(v) for v in shape) and walk_buffer(walk.get("x"), prod(shape)), "incomplete CHW input")
+        if walk["kind"] == "flatten":
+            require(n["shape"] == [prod(shape)], "flat vector must match CHW input size")
+            return
+        k = next((v for v in n.get("views", []) if v["kind"] == "kernel" and "weight" in v), None)
+        require(k and k["weight"][1] * k["groups"] == shape[0] and all(integer(extent(n, a)) for a in ("C","H","W")),
+                "convolution kernel, groups or feature extents disagree")
+        require(not walk.get("rgb") or shape[0] == 3, "RGB requires three input channels")
+        filters = walk.get("filters")
+        require(isinstance(filters, list) and filters, "supply a captured output filter")
+        seen = set()
+        for v in filters:
+            require(isinstance(v, dict) and type(v.get("o")) is int and 0 <= v["o"] < k["weight"][0] and v["o"] not in seen
+                    and number(v.get("bias")), "invalid filter or bias")
+            seen.add(v["o"])
+            require(walk_buffer(v.get("w"), prod(k["weight"][1:]))
+                    and walk_buffer(v.get("out"), extent(n,"H") * extent(n,"W")), "incomplete filter or output map")
 
     for name, graph in model.get("graphs", {}).items():
         labels, positions, edges = graph["labels"], graph["positions"], graph["edges"]
@@ -166,3 +216,5 @@ def validate_views(model, nodes):
                 exact = type(total) is int and type(expected) is int
                 check(total == expected if exact else isclose(total, expected, rel_tol=1e-6, abs_tol=1e-8),
                       "bias + dot product differs from recorded preactivation")
+        if "walk" in n:
+            check_walk(n)

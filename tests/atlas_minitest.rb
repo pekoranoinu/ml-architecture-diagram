@@ -12,6 +12,15 @@ class AtlasMinitest < Minitest::Test
   end
   def data = self.class.probe
 
+  def test_whole_operator_frames
+    walk=data.fetch('walk')
+    assert_equal ['[0, 0]','[0, 1]','[1, 0]','[1, 1]'],walk['conv'].map { |s,_| s.delete_prefix('Output [y, x] = ') }
+    assert_equal [10,13,5,17],walk['conv'].map { |_,s| s.split(' = ').last.to_i }
+    assert_includes walk['slice'],'c = 1'
+    assert_equal ['[10, 13]','[5, 17]','[12, 3]','[3, -6]'],walk['flatten'].map { |_,s| s.split(' = ').last }
+    assert_equal [9,-29],walk['fc'].map { |_,s| s.split(' = ').last.to_i }
+  end
+
   def test_scalar_mac_frames
     mac=data.fetch('mac')
     assert_equal 160,mac['frames']

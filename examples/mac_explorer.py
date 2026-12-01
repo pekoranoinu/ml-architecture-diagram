@@ -30,11 +30,16 @@ def spec():
         dict(id="x", label="Input", group="input", parents=[], shape=list(x.shape), op="input"),
         dict(id="conv", label="3×3 Conv2d", group="filter", parents=["x"], shape=list(feature.shape), op="conv",
              views=[kernel], mac=dict(kind="conv2d",source=source,traces=conv_traces),
+             walk=dict(kind="conv",source=source,x=x.flatten().tolist(),filters=[
+                 dict(o=o,bias=conv_bias[o],w=filters[o].flatten().tolist(),out=feature[o].flatten().tolist())
+                 for o in range(len(filters))]),
              steps=[["Convolve","逐輸入通道和卷積核座標相乘，加入該輸出通道的偏置。","Y[o,y,x] = b[o] + Σ X[c,y+i,x+j] · W[o,c,i,j]"]]),
         dict(id="flatten", label="Flatten", group="readout", parents=["conv"], shape=[flat.size],axes=["F"],
+             walk=dict(kind="flatten",source=source,x=flat.tolist()),
              steps=[["Flatten","按照 C、H、W 順序攤平，相鄰的 W 座標仍然相鄰。","i = (cH+h)W+w"]]),
         dict(id="fc", label="Fully Connected", group="readout", parents=["flatten"], shape=[len(scores)],axes=["O"],
              mac=dict(kind="linear",inputAxis="F",outputAxis="O",source=source,traces=fc_traces),
+             walk=dict(kind="linear",source=source),
              steps=[["Dot Product","每個輸出神經元使用一整列權重和自己的偏置。","Y[o] = b[o] + Σ X[i] · W[o,i]"]])]
     groups=[dict(id="input",label="Input",family="Input",output="x"),
             dict(id="filter",label="Convolution",family="CNN",output="conv"),

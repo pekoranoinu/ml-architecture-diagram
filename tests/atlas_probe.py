@@ -228,9 +228,25 @@ def observations():
         for width in (320,360,390,1280):
             page.set_viewport_size({"width":width,"height":844})
             motion["fits"].append(page.locator(".signal-stage").evaluate("""s=>{const box=s.getBoundingClientRect();return [...s.querySelectorAll('.signal-controls>*')].filter(e=>!e.hidden).every(e=>{const b=e.getBoundingClientRect();return b.left>=box.left-1&&b.right<=box.right+1})&&document.documentElement.scrollWidth<=innerWidth+1}"""))
+        walk=obs["walk"]={}
+        for layer in ("conv","flatten","fc"):
+            page.goto((root/"mac.html").as_uri()+"#layer="+layer+"&view=walk")
+            page.wait_for_function("id=>nid===id && !!document.querySelector('.walk[data-ready=true]')",arg=layer)
+            assert not page.locator(".walk-details[open]").count()
+            marks=page.locator(".walk-step")
+            frames=[]
+            for i in range(int(marks.get_attribute("max"))+1):
+                marks.fill(str(i))
+                frames.append([page.locator(".walk-frame").inner_text(),page.locator(".walk-eq").inner_text()])
+            walk[layer]=frames
+            if layer=="conv":
+                page.get_by_label("Output filter",exact=False).select_option("1")
+                page.wait_for_function("document.querySelector('.walk-eq').textContent.endsWith('= -6')")
+                page.get_by_label("Input channel",exact=False).select_option("1")
+                walk["slice"]=page.locator(".walk-meta").inner_text()
         mac=obs["mac"]={"totals":{},"frames":0,"fits":[],"invalid":[]}
         for node in (n for n in example["nodes"] if "mac" in n):
-            url=(root/"mac.html").as_uri()+"#layer="+node["id"]+"&view=mac"
+            url=(root/"mac.html").as_uri()+"#layer="+node["id"]+"&view=terms"
             page.goto(url)
             page.wait_for_function("id=>nid===id",arg=node["id"])
             assert page.locator(".mac-play").get_attribute("aria-pressed")=="false"

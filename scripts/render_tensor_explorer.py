@@ -88,6 +88,10 @@ def render(source, destination):
     template = template.replace("__TENSOR_MOTION_JS__", (templates / "tensor-motion.js").read_text(encoding="utf-8"))
     template = template.replace("__TENSOR_OPERATOR_JS__", (templates / "tensor-operator.js").read_text(encoding="utf-8"))
     template = template.replace("__TENSOR_FAMILIES_JS__", (templates / "tensor-families.js").read_text(encoding="utf-8"))
+    has_walk = any("walk" in n for n in nodes.values())
+    for ext in ("css", "js"):
+        asset = (templates / f"tensor-walk.{ext}").read_text(encoding="utf-8") if has_walk else ""
+        template = template.replace(f"__WALK_{ext.upper()}__", asset)
     has_mac = any("mac" in n for n in nodes.values())
     for ext in ("css", "js"):
         asset = (templates / f"tensor-mac.{ext}").read_text(encoding="utf-8") if has_mac else ""
