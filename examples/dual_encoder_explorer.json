@@ -1,0 +1,344 @@
+{
+  "title": "雙塔圖文檢索",
+  "subtitle": "可重現教學模型　／　影像與文字獨立編碼　／　跨模態相似度",
+  "file": "dual_encoder",
+  "stats": [
+    [
+      2,
+      "影像數"
+    ],
+    [
+      3,
+      "文字數"
+    ],
+    [
+      8,
+      "共同特徵寬度"
+    ]
+  ],
+  "canvas": [
+    1360,
+    480
+  ],
+  "geometry": "影像與文字有各自的批次大小。最終矩陣的列 I 對應影像，欄 J 對應文字；兩者可不同。",
+  "palette": {
+    "輸入": "#b2d8ee",
+    "影像": "#6edcd4",
+    "文字": "#c7a4ff",
+    "融合": "#b4a2ff"
+  },
+  "groups": [
+    {
+      "id": "I",
+      "label": "影像批次",
+      "family": "輸入",
+      "output": "image",
+      "x": 110,
+      "y": 112
+    },
+    {
+      "id": "T",
+      "label": "文字批次",
+      "family": "輸入",
+      "output": "ids",
+      "x": 110,
+      "y": 308
+    },
+    {
+      "id": "V",
+      "label": "影像編碼",
+      "family": "影像",
+      "output": "iv",
+      "x": 408,
+      "y": 112
+    },
+    {
+      "id": "L",
+      "label": "文字編碼",
+      "family": "文字",
+      "output": "tv",
+      "x": 408,
+      "y": 308
+    },
+    {
+      "id": "VN",
+      "label": "影像向量正規化",
+      "family": "影像",
+      "output": "ivn",
+      "x": 745,
+      "y": 112
+    },
+    {
+      "id": "LN",
+      "label": "文字向量正規化",
+      "family": "文字",
+      "output": "tvn",
+      "x": 745,
+      "y": 308
+    },
+    {
+      "id": "SIM",
+      "label": "兩兩相似度",
+      "family": "融合",
+      "output": "cos",
+      "x": 1080,
+      "y": 208
+    }
+  ],
+  "nodes": [
+    {
+      "id": "image",
+      "label": "RGB 影像",
+      "group": "I",
+      "parents": [],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        2,
+        3,
+        16,
+        16
+      ],
+      "steps": [
+        [
+          "RGB 影像",
+          "兩張 16×16 的 RGB 影像。",
+          "X ∈ ℝ²ˣ³ˣ¹⁶ˣ¹⁶"
+        ]
+      ]
+    },
+    {
+      "id": "ids",
+      "label": "Token ID",
+      "group": "T",
+      "parents": [],
+      "axes": [
+        "B",
+        "T"
+      ],
+      "shape": [
+        3,
+        5
+      ],
+      "steps": [
+        [
+          "Token ID",
+          "三段文字各有五個有效 token，詞彙表共 32 個詞。",
+          "ids ∈ {0,…,31}³ˣ⁵"
+        ]
+      ]
+    },
+    {
+      "id": "rgbmean",
+      "label": "空間平均",
+      "group": "V",
+      "parents": [
+        "image"
+      ],
+      "axes": [
+        "B",
+        "C"
+      ],
+      "shape": [
+        2,
+        3
+      ],
+      "steps": [
+        [
+          "空間平均",
+          "對 H 與 W 取平均，每張影像留下三個通道均值。",
+          "v = mean(X, axis=(H,W))"
+        ]
+      ]
+    },
+    {
+      "id": "iv",
+      "label": "影像投影",
+      "group": "V",
+      "parents": [
+        "rgbmean"
+      ],
+      "axes": [
+        "B",
+        "D"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "影像投影",
+          "將通道均值投影到共同特徵空間。",
+          "V = v Wᵥ　　Wᵥ ∈ ℝ³ˣ⁸"
+        ]
+      ]
+    },
+    {
+      "id": "emb",
+      "label": "詞嵌入查表",
+      "group": "L",
+      "parents": [
+        "ids"
+      ],
+      "axes": [
+        "B",
+        "T",
+        "F"
+      ],
+      "shape": [
+        3,
+        5,
+        12
+      ],
+      "steps": [
+        [
+          "詞嵌入查表",
+          "每個詞查得十二維特徵，保留 token 序列。",
+          "E = table[ids]　　table ∈ ℝ³²ˣ¹²"
+        ]
+      ]
+    },
+    {
+      "id": "pool",
+      "label": "詞向量平均",
+      "group": "L",
+      "parents": [
+        "emb"
+      ],
+      "axes": [
+        "B",
+        "F"
+      ],
+      "shape": [
+        3,
+        12
+      ],
+      "steps": [
+        [
+          "詞向量平均",
+          "對五個 token 取平均。",
+          "t = mean(E, axis=T)"
+        ]
+      ]
+    },
+    {
+      "id": "tv",
+      "label": "文字投影",
+      "group": "L",
+      "parents": [
+        "pool"
+      ],
+      "axes": [
+        "B",
+        "D"
+      ],
+      "shape": [
+        3,
+        8
+      ],
+      "steps": [
+        [
+          "文字投影",
+          "將文字向量投影到與影像相同的維度。",
+          "U = t Wₜ　　Wₜ ∈ ℝ¹²ˣ⁸"
+        ]
+      ]
+    },
+    {
+      "id": "ivn",
+      "label": "L2 正規化",
+      "group": "VN",
+      "parents": [
+        "iv"
+      ],
+      "axes": [
+        "B",
+        "D"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "L2 正規化",
+          "逐列除以向量長度，分母下限為 10⁻¹²。",
+          "û = u / max(‖u‖₂, 10⁻¹²)"
+        ]
+      ]
+    },
+    {
+      "id": "tvn",
+      "label": "L2 正規化",
+      "group": "LN",
+      "parents": [
+        "tv"
+      ],
+      "axes": [
+        "B",
+        "D"
+      ],
+      "shape": [
+        3,
+        8
+      ],
+      "steps": [
+        [
+          "L2 正規化",
+          "逐列除以向量長度，分母下限為 10⁻¹²。",
+          "û = u / max(‖u‖₂, 10⁻¹²)"
+        ]
+      ]
+    },
+    {
+      "id": "cos",
+      "label": "餘弦相似度",
+      "group": "SIM",
+      "parents": [
+        "ivn",
+        "tvn"
+      ],
+      "axes": [
+        "I",
+        "J"
+      ],
+      "shape": [
+        2,
+        3
+      ],
+      "steps": [
+        [
+          "餘弦相似度",
+          "第 i 列、第 j 欄是影像 i 與文字 j 的正規化向量內積。",
+          "S[i,j] = Σd V̂[i,d] · Û[j,d]"
+        ]
+      ]
+    }
+  ],
+  "inputs": [
+    "image",
+    "ids"
+  ],
+  "outputs": [
+    "cos"
+  ],
+  "spotlights": [
+    {
+      "id": "emb",
+      "label": "文字嵌入"
+    },
+    {
+      "id": "cos",
+      "label": "相似度矩陣"
+    }
+  ],
+  "sources": [
+    "examples/architecture_walkthroughs.py · dual_encoder()。尺寸與算子取自此範例的 NumPy 前向計算。"
+  ],
+  "initial": "SIM"
+}

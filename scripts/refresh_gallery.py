@@ -1,0 +1,95 @@
+"""Rebuild the offline example pages, their thumbnails and the gallery index."""
+import argparse
+from base64 import b64encode
+from html import escape
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+from render_tensor_explorer import render
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = ROOT / "examples"
+sys.path.insert(0, str(EXAMPLES))
+from graphsage_explorer import spec as graphsage_spec
+
+CARDS = [
+    ('unet','U-Net（影像分割）','解碼階段的 Concat（拼接）將 32 ch（66.7%）與 16 ch（33.3%）合為 48 ch。拖動 Channel Index（通道索引），查看每個輸出通道對應的輸入位置。','[1, 3, 64, 64]','[1, 3, 64, 64]','cat2','Skip Concat（跳接拼接）','#78dcc3'),
+    ('causal_decoder','Causal Decoder LLM（因果解碼語言模型）','追蹤四個 Query Head（查詢頭）如何共享兩個 KV Head（鍵值頭），再逐步增加 KV Cache（鍵值快取）。','Token IDs [1, 4]','Logits [1, 4, 32] + K, V','gqa','Grouped-Query Attention（群組查詢注意力）','#8ecbff'),
+    ('quantization','Weight Quantization（權重量化）','在同一份權重上切換八種方法，檢視公式代入、Weight Distribution（權重分布）、Channel RMSE（逐通道誤差）與打包容量。','FP32 [4, 8]','8 × MSE（均方誤差）','fp4','FP4 Diagnostics（浮點量化分析）','#f5a8c7'),
+    ('graphsage','GraphSAGE（圖神經網路）','選一個節點查看有向鄰居，追蹤 Mean Aggregation（平均聚合）和節點自身的線性投影。','X [5, 2] · Edges [2, 6]','Probability [2]','sage','Message Passing（訊息傳遞）','#a9d7af'),
+    ('lif','Spiking Neural Network（脈衝神經網路）','沿八個時間步對照 Membrane Potential（膜電位）、Threshold（閾值）與放電後的重設。','Current [8]','Spikes [8]','spike','LIF Neuron（漏積分放電神經元）','#ffd08a'),
+    ('lstm','LSTM（長短期記憶網路）','沿 Forget Gate（遺忘閘）與 Input Gate（輸入閘）追蹤記憶更新，再查看輸出閘如何產生隱藏狀態。','x [2, 6] · h, c [2, 8]','h, c [2, 8]','c','Cell State（記憶狀態）','#ffbe8e'),
+    ('moe','Mixture of Experts（混合專家）','六個 Token（詞元）各選兩位專家。沿 FFN（前饋網路）分支檢查計算，再看輸出如何加權回填。','[6, 16]','[6, 16]','y','Weighted Gather（加權回填）','#b4a2ff'),
+    ('dual_encoder','Dual Encoder（雙塔圖文檢索）','兩張影像與三段文字分別編碼，再以內積產生可逐列檢視的 Cosine Similarity（餘弦相似度）。','Image [2, 3, 16, 16] · Text [3, 5]','Similarity [2, 3]','cos','Similarity Matrix（相似度矩陣）','#87ceff')
+]
+
+
+def gloss(text):
+    return re.sub(r"（([^（）]+)）", r'<small class="term-gloss">（\1）</small>', escape(text))
+
+
+def capture(page, key, node):
+    target = {"unet": ".signal-stage", "quantization": ".diagnostic-grid",
+              "causal_decoder": ".family-figure", "graphsage": ".family-figure",
+              "lif": ".family-figure"}.get(key, "#scroll")
+    if target != "#scroll":
+        page.evaluate("id=>selectNode(id,'operator')", node)
+    if key == "unet":
+        page.locator(".allocation-key button").nth(1).click()
+        page.locator(".signal-time").fill("67")
+    elif key == "causal_decoder":
+        for control in page.locator(".family-details input").all()[:2]:
+            control.fill("3")
+    elif key == "quantization":
+        page.locator(".family-details input").fill("22")
+    page.mouse.move(0, 0)
+    with Image.open(BytesIO(page.locator(target).screenshot())) as image:
+        image.thumbnail((1000, 460), Image.Resampling.LANCZOS)
+        encoded = BytesIO()
+        image.convert("RGB").save(encoded, format="WEBP", quality=92)
+    return b64encode(encoded.getvalue()).decode("ascii")
+
+
+def build(destination):
+    sections = []
+    with TemporaryDirectory() as tmp, sync_playwright() as playwright:
+        sage = Path(tmp) / "graphsage.json"
+        sage.write_text(json.dumps(graphsage_spec(), ensure_ascii=False), encoding="utf-8")
+        channel = os.getenv("ATLAS_BROWSER_CHANNEL", "msedge" if os.name == "nt" else "chromium")
+        browser = playwright.chromium.launch(channel=channel)
+        page = browser.new_page(viewport={"width": 1320, "height": 950}, offline=True,
+                                reduced_motion="reduce", color_scheme="dark")
+        for key, name, detail, src, dst, node, action, accent in CARDS:
+            path = key + "_explorer.html"
+            source = {"graphsage": sage, "lif": EXAMPLES / "lif_cell.json"}.get(key, EXAMPLES / (key + "_explorer.json"))
+            render(source, destination / path)
+            page.goto((destination / path).as_uri())
+            thumbnail = capture(page, key, node)
+            extras = {"causal_decoder": [("cache_k", "KV Cache（鍵值快取）"), ("res1", "Residual Add（殘差相加）")],
+                      "quantization": [("ternary", "Ternary（三值量化）")]}.get(key, [])
+            links = "".join(f'<a href="{path}#layer={layer}">{gloss(label)} →</a>' for layer, label in extras)
+            sections.append(f"""<article style="--tone:{accent}">
+  <a class="preview" href="{path}" aria-label="開啟{name}全圖"><img alt="{name}的計算圖預覽" src="data:image/webp;base64,{thumbnail}"></a>
+  <div class="copy"><h2><a href="{path}">{gloss(name)}</a></h2><p>{gloss(detail)}</p>
+  <dl><div><dt>Input</dt><dd>{gloss(src)}</dd></div><div><dt>Output</dt><dd>{gloss(dst)}</dd></div></dl>
+  <footer><a class="open" href="{path}">Open Model <small class="term-gloss">（全圖）</small> <span>↗</span></a><a href="{path}#layer={node}">{gloss(action)} →</a>{links}</footer></div></article>""")
+        browser.close()
+    clips = [("signal-flow.webp", "觀看分支追蹤"), ("llm-quantization-walkthrough.webp", "觀看量化示範")]
+    clip_links = "　".join(f'<a href="{file}">{label} ↗</a>' for file, label in clips if (destination / file).is_file())
+    template = (ROOT / "templates" / "explorer-gallery.html").read_text(encoding="utf-8")
+    index = destination / "index.html"
+    index.write_text(template.replace("__CARDS__", "\n".join(sections)).replace("__CLIPS__", clip_links), encoding="utf-8")
+    print(index)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path, nargs="?", default=EXAMPLES / "gallery")
+    build(parser.parse_args().destination.resolve())

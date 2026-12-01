@@ -1,0 +1,5 @@
+interface:
+  display_name: "Model Architecture Atlas"
+  short_description: "互動檢視模型的架構、通道、張量維度、注意力與權重量化誤差"
+  default_prompt: "使用 $ml-architecture-diagram 分析這份模型，繪製可逐層操作的中英架構圖，並標示輸入輸出維度、通道來源與量化細節。"
+  brand_color: "#377F91"

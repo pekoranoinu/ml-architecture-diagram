@@ -1,0 +1,483 @@
+{
+  "title": "LSTM 單步狀態更新",
+  "subtitle": "可重現教學模型　／　四個閘門　／　雙狀態輸出",
+  "file": "lstm",
+  "stats": [
+    [
+      4,
+      "閘門分支"
+    ],
+    [
+      8,
+      "隱藏寬度"
+    ],
+    [
+      2,
+      "回傳狀態"
+    ]
+  ],
+  "canvas": [
+    1390,
+    495
+  ],
+  "geometry": "顯示時間 t 的一次更新，輸出 hₜ、cₜ 可作為下一步輸入。每個矩陣保留 B 與特徵軸。",
+  "palette": {
+    "輸入": "#b2d8ee",
+    "狀態": "#ffc078",
+    "編碼": "#73d9c6",
+    "閘門": "#8cb9ff",
+    "融合": "#b4a2ff",
+    "輸出": "#ffa9be"
+  },
+  "groups": [
+    {
+      "id": "X",
+      "label": "本步輸入",
+      "family": "輸入",
+      "output": "x",
+      "x": 95,
+      "y": 110
+    },
+    {
+      "id": "PRE",
+      "label": "前步狀態",
+      "family": "狀態",
+      "output": "h0",
+      "x": 95,
+      "y": 287
+    },
+    {
+      "id": "PROJ",
+      "label": "輸入與狀態投影",
+      "family": "編碼",
+      "output": "z",
+      "x": 350,
+      "y": 154
+    },
+    {
+      "id": "GATES",
+      "label": "四個閘門",
+      "family": "閘門",
+      "output": "i",
+      "x": 596,
+      "y": 154
+    },
+    {
+      "id": "CELL",
+      "label": "記憶更新",
+      "family": "融合",
+      "output": "c",
+      "x": 850,
+      "y": 286
+    },
+    {
+      "id": "OUT",
+      "label": "隱藏狀態",
+      "family": "輸出",
+      "output": "h",
+      "x": 1130,
+      "y": 154
+    }
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "label": "輸入 xₜ",
+      "group": "X",
+      "parents": [],
+      "axes": [
+        "B",
+        "F"
+      ],
+      "shape": [
+        2,
+        6
+      ],
+      "steps": [
+        [
+          "輸入 xₜ",
+          "兩筆樣本各提供六個輸入特徵。",
+          "xₜ ∈ ℝ²ˣ⁶"
+        ]
+      ]
+    },
+    {
+      "id": "h0",
+      "label": "隱藏 hₜ₋₁",
+      "group": "PRE",
+      "parents": [],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "隱藏 hₜ₋₁",
+          "前一個時間步傳入的八維狀態。",
+          "hₜ₋₁ ∈ ℝ²ˣ⁸"
+        ]
+      ]
+    },
+    {
+      "id": "c0",
+      "label": "記憶 cₜ₋₁",
+      "group": "PRE",
+      "parents": [],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "記憶 cₜ₋₁",
+          "前一個時間步傳入的八維狀態。",
+          "cₜ₋₁ ∈ ℝ²ˣ⁸"
+        ]
+      ]
+    },
+    {
+      "id": "wx",
+      "label": "輸入投影",
+      "group": "PROJ",
+      "parents": [
+        "x"
+      ],
+      "axes": [
+        "B",
+        "G"
+      ],
+      "shape": [
+        2,
+        32
+      ],
+      "steps": [
+        [
+          "輸入投影",
+          "一次產生四組閘門各八個分量。",
+          "[2 × 6] @ [6 × 32]"
+        ]
+      ]
+    },
+    {
+      "id": "uh",
+      "label": "狀態投影",
+      "group": "PROJ",
+      "parents": [
+        "h0"
+      ],
+      "axes": [
+        "B",
+        "G"
+      ],
+      "shape": [
+        2,
+        32
+      ],
+      "steps": [
+        [
+          "狀態投影",
+          "一次產生四組閘門各八個分量。",
+          "[2 × 8] @ [8 × 32]"
+        ]
+      ]
+    },
+    {
+      "id": "z",
+      "label": "投影加偏置",
+      "group": "PROJ",
+      "parents": [
+        "wx",
+        "uh"
+      ],
+      "axes": [
+        "B",
+        "G"
+      ],
+      "shape": [
+        2,
+        32
+      ],
+      "steps": [
+        [
+          "投影加偏置",
+          "相同位置逐元素相加，偏置沿批次廣播。",
+          "Z = xₜ W + hₜ₋₁ U + b"
+        ]
+      ]
+    },
+    {
+      "id": "i",
+      "label": "輸入閘 i",
+      "group": "GATES",
+      "parents": [
+        "z"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "輸入閘 i",
+          "先取投影的第 1 個八維切片，再逐元素啟動。",
+          "i = sigmoid(Z[:, 0:8])"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "sigmoid"
+        }
+      ]
+    },
+    {
+      "id": "f",
+      "label": "遺忘閘 f",
+      "group": "GATES",
+      "parents": [
+        "z"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "遺忘閘 f",
+          "先取投影的第 2 個八維切片，再逐元素啟動。",
+          "f = sigmoid(Z[:, 8:16])"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "sigmoid"
+        }
+      ]
+    },
+    {
+      "id": "g",
+      "label": "候選 g",
+      "group": "GATES",
+      "parents": [
+        "z"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "候選 g",
+          "先取投影的第 3 個八維切片，再逐元素啟動。",
+          "g = tanh(Z[:, 16:24])"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "o",
+      "label": "輸出閘 o",
+      "group": "GATES",
+      "parents": [
+        "z"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "輸出閘 o",
+          "先取投影的第 4 個八維切片，再逐元素啟動。",
+          "o = sigmoid(Z[:, 24:32])"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "sigmoid"
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "label": "保留前步記憶",
+      "group": "CELL",
+      "parents": [
+        "f",
+        "c0"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "保留前步記憶",
+          "遺忘閘決定保留前步記憶的比例。",
+          "K = f ⊙ cₜ₋₁"
+        ]
+      ]
+    },
+    {
+      "id": "write",
+      "label": "寫入候選值",
+      "group": "CELL",
+      "parents": [
+        "i",
+        "g"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "寫入候選值",
+          "輸入閘控制候選記憶的寫入量。",
+          "V = i ⊙ g"
+        ]
+      ]
+    },
+    {
+      "id": "c",
+      "label": "記憶 cₜ",
+      "group": "CELL",
+      "parents": [
+        "keep",
+        "write"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "記憶 cₜ",
+          "逐元素合併保留項與寫入項，同時回傳並送往輸出閘路徑。",
+          "cₜ = K + V"
+        ]
+      ],
+      "op": "add"
+    },
+    {
+      "id": "tc",
+      "label": "記憶壓縮",
+      "group": "OUT",
+      "parents": [
+        "c"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "記憶壓縮",
+          "將記憶映射到 −1 與 1 之間。",
+          "u = tanh(cₜ)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "tanh"
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "label": "隱藏 hₜ",
+      "group": "OUT",
+      "parents": [
+        "o",
+        "tc"
+      ],
+      "axes": [
+        "B",
+        "H"
+      ],
+      "shape": [
+        2,
+        8
+      ],
+      "steps": [
+        [
+          "隱藏 hₜ",
+          "輸出閘逐元素調節壓縮後的記憶。",
+          "hₜ = o ⊙ tanh(cₜ)"
+        ]
+      ]
+    }
+  ],
+  "inputs": [
+    "x",
+    "h0",
+    "c0"
+  ],
+  "outputs": [
+    "h",
+    "c"
+  ],
+  "spotlights": [
+    {
+      "id": "f",
+      "label": "遺忘閘",
+      "view": "activation"
+    },
+    {
+      "id": "c",
+      "label": "記憶更新"
+    }
+  ],
+  "sources": [
+    "examples/architecture_walkthroughs.py · lstm()。尺寸與算子取自此範例的 NumPy 前向計算。"
+  ],
+  "initial": "CELL"
+}

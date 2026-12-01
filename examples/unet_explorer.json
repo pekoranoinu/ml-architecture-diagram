@@ -1,0 +1,885 @@
+{
+  "title": "U-Net 影像分割",
+  "subtitle": "可重現教學模型　／　雙尺度跳接　／　通道拼接　／　逐像素分類",
+  "file": "unet",
+  "stats": [
+    [
+      2,
+      "跳接尺度"
+    ],
+    [
+      3,
+      "輸出類別"
+    ],
+    [
+      "64 × 64",
+      "輸入解析度"
+    ]
+  ],
+  "canvas": [
+    1460,
+    490
+  ],
+  "geometry": "固定批次切片，C 向右堆疊，H、W 張開成特徵平面。兩條側向連線保留不同解析度的編碼特徵。",
+  "palette": {
+    "輸入": "#b2d8ee",
+    "編碼": "#73d9c6",
+    "融合": "#b4a2ff",
+    "輸出": "#ffa9be"
+  },
+  "groups": [
+    {
+      "id": "X",
+      "label": "RGB 影像",
+      "family": "輸入",
+      "output": "rgb",
+      "x": 82,
+      "y": 112
+    },
+    {
+      "id": "E1",
+      "label": "編碼 64²",
+      "family": "編碼",
+      "output": "enc1",
+      "x": 267,
+      "y": 112
+    },
+    {
+      "id": "E2",
+      "label": "編碼 32²",
+      "family": "編碼",
+      "output": "enc2",
+      "x": 470,
+      "y": 235
+    },
+    {
+      "id": "B",
+      "label": "瓶頸 16²",
+      "family": "編碼",
+      "output": "enc3",
+      "x": 684,
+      "y": 349
+    },
+    {
+      "id": "D2",
+      "label": "解碼 32²",
+      "family": "融合",
+      "output": "dec2",
+      "x": 888,
+      "y": 235
+    },
+    {
+      "id": "D1",
+      "label": "解碼 64²",
+      "family": "融合",
+      "output": "dec1",
+      "x": 1110,
+      "y": 112
+    },
+    {
+      "id": "Y",
+      "label": "分割頭",
+      "family": "輸出",
+      "output": "logits",
+      "x": 1312,
+      "y": 112
+    }
+  ],
+  "nodes": [
+    {
+      "id": "rgb",
+      "label": "RGB 影像",
+      "group": "X",
+      "parents": [],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "RGB 影像",
+          "輸入一張 64 × 64 彩色影像。",
+          "X ∈ ℝ¹ˣ³ˣ⁶⁴ˣ⁶⁴"
+        ]
+      ]
+    },
+    {
+      "id": "conv1",
+      "label": "3×3 卷積",
+      "group": "E1",
+      "parents": [
+        "rgb"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        8,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "3×3 卷積",
+          "步幅 1，加入偏置，每個輸出通道使用一組濾波器。",
+          "Y = W ⋆ X + b"
+        ]
+      ],
+      "op": "conv",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            3,
+            3
+          ],
+          "stride": [
+            1,
+            1
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "paddingMode": "零填補",
+          "weight": [
+            8,
+            3,
+            3,
+            3
+          ],
+          "groups": 1,
+          "bias": true,
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "id": "enc1",
+      "label": "ReLU",
+      "group": "E1",
+      "parents": [
+        "conv1"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        8,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "逐元素保留正值。",
+          "y = max(x, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "pool2",
+      "label": "2×2 最大池化",
+      "group": "E2",
+      "parents": [
+        "enc1"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        8,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "2×2 最大池化",
+          "每個不重疊 2×2 視窗取最大值。",
+          "Y[h,w] = max X[2h:2h+2, 2w:2w+2]"
+        ]
+      ],
+      "op": "pool",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            2,
+            2
+          ],
+          "stride": [
+            2,
+            2
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "paddingMode": "無填補"
+        }
+      ]
+    },
+    {
+      "id": "conv2",
+      "label": "3×3 卷積",
+      "group": "E2",
+      "parents": [
+        "pool2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        16,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "3×3 卷積",
+          "步幅 1，加入偏置，每個輸出通道使用一組濾波器。",
+          "Y = W ⋆ X + b"
+        ]
+      ],
+      "op": "conv",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            3,
+            3
+          ],
+          "stride": [
+            1,
+            1
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "paddingMode": "零填補",
+          "weight": [
+            16,
+            8,
+            3,
+            3
+          ],
+          "groups": 1,
+          "bias": true,
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "id": "enc2",
+      "label": "ReLU",
+      "group": "E2",
+      "parents": [
+        "conv2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        16,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "逐元素保留正值。",
+          "y = max(x, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "pool3",
+      "label": "2×2 最大池化",
+      "group": "B",
+      "parents": [
+        "enc2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        16,
+        16,
+        16
+      ],
+      "steps": [
+        [
+          "2×2 最大池化",
+          "每個不重疊 2×2 視窗取最大值。",
+          "Y[h,w] = max X[2h:2h+2, 2w:2w+2]"
+        ]
+      ],
+      "op": "pool",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            2,
+            2
+          ],
+          "stride": [
+            2,
+            2
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "paddingMode": "無填補"
+        }
+      ]
+    },
+    {
+      "id": "conv3",
+      "label": "3×3 卷積",
+      "group": "B",
+      "parents": [
+        "pool3"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        32,
+        16,
+        16
+      ],
+      "steps": [
+        [
+          "3×3 卷積",
+          "步幅 1，加入偏置，每個輸出通道使用一組濾波器。",
+          "Y = W ⋆ X + b"
+        ]
+      ],
+      "op": "conv",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            3,
+            3
+          ],
+          "stride": [
+            1,
+            1
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "paddingMode": "零填補",
+          "weight": [
+            32,
+            16,
+            3,
+            3
+          ],
+          "groups": 1,
+          "bias": true,
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "id": "enc3",
+      "label": "ReLU",
+      "group": "B",
+      "parents": [
+        "conv3"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        32,
+        16,
+        16
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "逐元素保留正值。",
+          "y = max(x, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "up2",
+      "label": "最近鄰放大 ×2",
+      "group": "D2",
+      "parents": [
+        "enc3"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        32,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "最近鄰放大 ×2",
+          "沿 H 與 W 各重複兩次。",
+          "U[h,w] = X[⌊h/2⌋,⌊w/2⌋]"
+        ]
+      ]
+    },
+    {
+      "id": "cat2",
+      "label": "Concat 跳接",
+      "group": "D2",
+      "parents": [
+        "up2",
+        "enc2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        48,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "Concat 跳接",
+          "先放放大後的特徵，再接同解析度的編碼特徵。",
+          "F = concat([U, E], axis=C)"
+        ]
+      ],
+      "op": "concat",
+      "concatAxis": "C"
+    },
+    {
+      "id": "decode2",
+      "label": "3×3 卷積",
+      "group": "D2",
+      "parents": [
+        "cat2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        16,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "3×3 卷積",
+          "步幅 1，加入偏置，每個輸出通道使用一組濾波器。",
+          "Y = W ⋆ X + b"
+        ]
+      ],
+      "op": "conv",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            3,
+            3
+          ],
+          "stride": [
+            1,
+            1
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "paddingMode": "零填補",
+          "weight": [
+            16,
+            48,
+            3,
+            3
+          ],
+          "groups": 1,
+          "bias": true,
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "id": "dec2",
+      "label": "ReLU",
+      "group": "D2",
+      "parents": [
+        "decode2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        16,
+        32,
+        32
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "逐元素保留正值。",
+          "y = max(x, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "up1",
+      "label": "最近鄰放大 ×2",
+      "group": "D1",
+      "parents": [
+        "dec2"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        16,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "最近鄰放大 ×2",
+          "沿 H 與 W 各重複兩次。",
+          "U[h,w] = X[⌊h/2⌋,⌊w/2⌋]"
+        ]
+      ]
+    },
+    {
+      "id": "cat1",
+      "label": "Concat 跳接",
+      "group": "D1",
+      "parents": [
+        "up1",
+        "enc1"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        24,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "Concat 跳接",
+          "先放放大後的特徵，再接同解析度的編碼特徵。",
+          "F = concat([U, E], axis=C)"
+        ]
+      ],
+      "op": "concat",
+      "concatAxis": "C"
+    },
+    {
+      "id": "decode1",
+      "label": "3×3 卷積",
+      "group": "D1",
+      "parents": [
+        "cat1"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        8,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "3×3 卷積",
+          "步幅 1，加入偏置，每個輸出通道使用一組濾波器。",
+          "Y = W ⋆ X + b"
+        ]
+      ],
+      "op": "conv",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            3,
+            3
+          ],
+          "stride": [
+            1,
+            1
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "paddingMode": "零填補",
+          "weight": [
+            8,
+            24,
+            3,
+            3
+          ],
+          "groups": 1,
+          "bias": true,
+          "dtype": "float32"
+        }
+      ]
+    },
+    {
+      "id": "dec1",
+      "label": "ReLU",
+      "group": "D1",
+      "parents": [
+        "decode1"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        8,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "逐元素保留正值。",
+          "y = max(x, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "logits",
+      "label": "1×1 卷積",
+      "group": "Y",
+      "parents": [
+        "dec1"
+      ],
+      "axes": [
+        "B",
+        "C",
+        "H",
+        "W"
+      ],
+      "shape": [
+        1,
+        3,
+        64,
+        64
+      ],
+      "steps": [
+        [
+          "1×1 卷積",
+          "步幅 1，加入偏置，每個輸出通道使用一組濾波器。",
+          "Y = W ⋆ X + b"
+        ]
+      ],
+      "op": "conv",
+      "views": [
+        {
+          "kind": "kernel",
+          "kernel": [
+            1,
+            1
+          ],
+          "stride": [
+            1,
+            1
+          ],
+          "dilation": [
+            1,
+            1
+          ],
+          "pad": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "paddingMode": "零填補",
+          "weight": [
+            3,
+            8,
+            1,
+            1
+          ],
+          "groups": 1,
+          "bias": true,
+          "dtype": "float32"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    "rgb"
+  ],
+  "outputs": [
+    "logits"
+  ],
+  "spotlights": [
+    {
+      "id": "cat2",
+      "label": "32² 跳接"
+    },
+    {
+      "id": "decode1",
+      "label": "解碼 Filter",
+      "view": "kernel"
+    }
+  ],
+  "sources": [
+    "examples/architecture_walkthroughs.py · unet()。尺寸與算子取自此範例的 NumPy 前向計算。"
+  ],
+  "initial": "D2"
+}

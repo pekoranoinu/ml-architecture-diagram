@@ -1,0 +1,65 @@
+name: Test and publish gallery
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      ATLAS_BROWSER_CHANNEL: msedge
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install gallery and test dependencies
+        run: python -m pip install -r .github/gallery-requirements.txt
+      - name: Run Minitest
+        run: ruby tests/atlas_minitest.rb
+      - name: Rebuild interactive examples and thumbnails
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/gallery | Out-Null
+          Copy-Item -LiteralPath examples/gallery/signal-flow.webp, examples/gallery/llm-quantization-walkthrough.webp -Destination dist/gallery
+          python scripts/refresh_gallery.py dist/gallery
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/gallery
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Check that this build is still the current main revision
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then echo "current=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish gallery
+        id: pages
+        if: steps.revision.outputs.current == 'true'
+        uses: actions/deploy-pages@v4

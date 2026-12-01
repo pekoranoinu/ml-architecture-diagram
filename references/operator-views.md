@@ -1,0 +1,28 @@
+# Operator-specific interactive views
+
+Read the operator implementation, initialization, active configuration and input layout. Select the matching view on each node using its optional `views` array. A fused Conv + spike node can have both a kernel and a spike view. Show conventional logical input channels and physical stored weight channels separately when an implementation concatenates positive/negative counts, packs channels or groups filters. Keep the model → group → layer → algorithm navigation and ordered graph edges.
+
+| Model operation | Evidence and input contract |
+|---|---|
+| 2-D convolution / pooling | `kind: kernel`, kernel/stride/dilation in H,W order, pad in top,left,bottom,right order, paddingMode, actual input/output H,W. Optionally add OIHW weight shape, groups, bias and bits or dtype. The panel draws the contributing positions at each selected output coordinate, identifies boundary padding and counts the spatial samples. It uses the floor output convention. Pool windows have no learned weights. For Conv1d/3d, transposed conv or ceil-mode use the pipeline view for the appropriate per-axis formula and actual shapes. |
+| Pointwise activation | `kind: activation`, fn one of relu, leaky_relu (with slope), sigmoid, tanh, silu, gelu (erf definition), gelu_tanh. The slider evaluates the mathematical response. Preserve the approximation setting from the model. |
+| Softmax | `kind: softmax`, axis, example logits for one slice, provenance. The panel normalizes along this axis using max subtraction. Label sample logits or identify the captured input. |
+| Spiking activation | `kind: spike` describes this project's bipolar count quantizer with per-channel integer threshold bounds (thPos, thNeg) and positive/negative count caps. Each polarity has its own normalized coordinate. For temporal cells use `kind: lif` only when the verified recurrence is u=decay·v+drive, spike=1[u≥threshold], followed by subtractive or fixed reset. Supply drive, initial, decay, threshold, reset, resetValue when fixed, and provenance. IF with that recurrence uses decay 1. Other leak dynamics, refractory states or comparators belong in source-defined algorithm steps. |
+| Attention | `kind: attention`, heads, dk, dv, tq, tk, mask (none, causal upper-left, or explicit boolean visible matrix), optional kvHeads and numeric scale. If known, supply sourceIds [query,key,value] from the node's incoming edges. Distinguish self/cross-attention and separate Q vs KV head counts when grouped-query attention is used. An optional single-batch `weights[queryHead][q][k]` array plus provenance draws recorded post-softmax probabilities. Otherwise color encodes connectivity. Head dimensions are shown in canonical B,head,position,feature order; show actual module layout on its inputs and output. |
+| Feed-forward block | `kind: ffn`, axis, path of existing linear/activation/linear node IDs in execution order. Each sublayer remains clickable. Record bias, weight shapes and parameter counts from the source. For SwiGLU or another gated FFN show the distinct projections, activation, multiply and output projection as a branched stage DAG. Use the real operation-specific views on those nodes. |
+| Graph message passing | Keep feature, edge_index and any edge weights/attributes as separate structural inputs. A model graph contains operations. The separate data graph lives in top-level graphs with labels, normalized [x,y] positions and directed [source,target] edges. Attach `kind: graph` with graph ID, reduce, update rule, optional initial target index and optional recorded aggregate/output feature vectors per target. `graphGlyph` on a node reuses that data graph in the overview. Materialize actual self-loops, duplicate edges and edge direction where relevant. Record degree normalization for GCN, target-neighborhood softmax for GAT, root projection for GraphSAGE, and the scope of readout. Use the captured graph or label a teaching example. |
+| Other or custom modules | Use named axes and the actual stage DAG for parallel or recurrent structures. Attach `kind: pipeline` with stages [operation, tensor shape] and facts [label,value] for a source-verified sequence. Use per-node steps and formulas for norms, embeddings, RNN/LSTM gates, diffusion steps, MoE dispatch/combine or custom operators. For multiple branches show connections in the stage instead of forcing a sequential schematic. |
+
+## Minimal declarations
+
+```json
+{"kind":"kernel","kernel":[3,3],"stride":[2,2],"pad":[1,1,1,1],"dilation":[1,1],"weight":[32,3,3,3],"groups":1,"bits":8,"bias":true,"paddingMode":"零填補"}
+```
+
+```json
+{"kind":"attention","heads":8,"dk":32,"dv":32,"tq":"T","tk":"T","mask":"none","sourceIds":["embed","embed","embed"]}
+```
+
+Set spotlights to node IDs or objects such as `{"id":"0","label":"SNN 啟動","view":"spike"}`. The optional view field selects one of a fused operator's panels. Keep user-provided UI language and preferences when adjusting the template.
+
+The dependency-free [GraphSAGE example](../examples/graphsage_explorer.py) creates a model spec from an executable forward pass. The [LIF cell](../examples/lif_cell.json) is an explicitly defined temporal example. Render either normalized spec with `scripts/render_tensor_explorer.py SPEC.json OUTPUT.html`. Test a padded corner and interior sample, positive/negative thresholds, masked queries, FFN widths, isolated/connected graph nodes and recurrence resets when applicable. Compare numeric displays against the source or independent forward calculation.

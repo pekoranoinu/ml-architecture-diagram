@@ -1,0 +1,674 @@
+{
+  "title": "Top-2 混合專家",
+  "subtitle": "可重現教學模型　／　稀疏路由　／　四個獨立 FFN　／　加權回填",
+  "file": "moe",
+  "stats": [
+    [
+      4,
+      "候選專家"
+    ],
+    [
+      2,
+      "每個 token 選用"
+    ],
+    [
+      12,
+      "總派送次數"
+    ]
+  ],
+  "canvas": [
+    1370,
+    720
+  ],
+  "geometry": "T 是 token 數，K 是入選名額，E 是專家數。N0 至 N3 是各專家收到的 token 數，隨路由改變。",
+  "palette": {
+    "輸入": "#b2d8ee",
+    "閘門": "#8cb9ff",
+    "專家": "#7dddbd",
+    "融合": "#b4a2ff"
+  },
+  "groups": [
+    {
+      "id": "X",
+      "label": "Token 特徵",
+      "family": "輸入",
+      "output": "tokens",
+      "x": 105,
+      "y": 270
+    },
+    {
+      "id": "R",
+      "label": "Top-2 路由",
+      "family": "閘門",
+      "output": "ids",
+      "x": 368,
+      "y": 270
+    },
+    {
+      "id": "E0",
+      "label": "專家 0",
+      "family": "專家",
+      "output": "expert0",
+      "x": 720,
+      "y": 91
+    },
+    {
+      "id": "E1",
+      "label": "專家 1",
+      "family": "專家",
+      "output": "expert1",
+      "x": 720,
+      "y": 242
+    },
+    {
+      "id": "E2",
+      "label": "專家 2",
+      "family": "專家",
+      "output": "expert2",
+      "x": 720,
+      "y": 393
+    },
+    {
+      "id": "E3",
+      "label": "專家 3",
+      "family": "專家",
+      "output": "expert3",
+      "x": 720,
+      "y": 544
+    },
+    {
+      "id": "Y",
+      "label": "加權回填",
+      "family": "融合",
+      "output": "y",
+      "x": 1110,
+      "y": 270
+    }
+  ],
+  "nodes": [
+    {
+      "id": "tokens",
+      "label": "Token 特徵",
+      "group": "X",
+      "parents": [],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        6,
+        16
+      ],
+      "steps": [
+        [
+          "Token 特徵",
+          "六個 token 各有十六維特徵。",
+          "X ∈ ℝ⁶ˣ¹⁶"
+        ]
+      ]
+    },
+    {
+      "id": "scores",
+      "label": "路由分數",
+      "group": "R",
+      "parents": [
+        "tokens"
+      ],
+      "axes": [
+        "T",
+        "E"
+      ],
+      "shape": [
+        6,
+        4
+      ],
+      "steps": [
+        [
+          "路由分數",
+          "線性路由器為每個 token 產生四個分數。",
+          "S = X Wᵣ"
+        ]
+      ]
+    },
+    {
+      "id": "ids",
+      "label": "Top-2 索引",
+      "group": "R",
+      "parents": [
+        "scores"
+      ],
+      "axes": [
+        "T",
+        "K"
+      ],
+      "shape": [
+        6,
+        2
+      ],
+      "steps": [
+        [
+          "Top-2 索引",
+          "逐列取分數最大的兩個專家，記錄其原始索引。",
+          "I = argsort(−S, stable=True)[:, :2]"
+        ]
+      ]
+    },
+    {
+      "id": "weights",
+      "label": "選中權重",
+      "group": "R",
+      "parents": [
+        "scores",
+        "ids"
+      ],
+      "axes": [
+        "T",
+        "K"
+      ],
+      "shape": [
+        6,
+        2
+      ],
+      "steps": [
+        [
+          "選中權重",
+          "只在兩個入選分數之間做 softmax，各 token 的權重和為 1。",
+          "α[t,:] = softmax(S[t, I[t,:]])"
+        ]
+      ]
+    },
+    {
+      "id": "g0",
+      "label": "派送至 E0",
+      "group": "E0",
+      "parents": [
+        "tokens",
+        "ids"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N0",
+        16
+      ],
+      "steps": [
+        [
+          "派送至 E0",
+          "依入選專家索引挑出 token；專家輸入的第一軸為局部 token 數。",
+          "Xₑ = X[where(I == 0).token]"
+        ]
+      ]
+    },
+    {
+      "id": "up0",
+      "label": "升維 16 → 32",
+      "group": "E0",
+      "parents": [
+        "g0"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N0",
+        32
+      ],
+      "steps": [
+        [
+          "升維 16 → 32",
+          "此專家具有自己的升維權重。",
+          "Uₑ = Xₑ W₁ₑ"
+        ]
+      ]
+    },
+    {
+      "id": "relu0",
+      "label": "ReLU",
+      "group": "E0",
+      "parents": [
+        "up0"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N0",
+        32
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "保留每個 token 的正值分量。",
+          "Aₑ = max(Uₑ, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "expert0",
+      "label": "投影 32 → 16",
+      "group": "E0",
+      "parents": [
+        "relu0"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N0",
+        16
+      ],
+      "steps": [
+        [
+          "投影 32 → 16",
+          "降回共同輸出寬度，再使用路由權重回填。",
+          "Yₑ = Aₑ W₂ₑ"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "ffn",
+          "axis": "F",
+          "path": [
+            "up0",
+            "relu0",
+            "expert0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g1",
+      "label": "派送至 E1",
+      "group": "E1",
+      "parents": [
+        "tokens",
+        "ids"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N1",
+        16
+      ],
+      "steps": [
+        [
+          "派送至 E1",
+          "依入選專家索引挑出 token；專家輸入的第一軸為局部 token 數。",
+          "Xₑ = X[where(I == 1).token]"
+        ]
+      ]
+    },
+    {
+      "id": "up1",
+      "label": "升維 16 → 32",
+      "group": "E1",
+      "parents": [
+        "g1"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N1",
+        32
+      ],
+      "steps": [
+        [
+          "升維 16 → 32",
+          "此專家具有自己的升維權重。",
+          "Uₑ = Xₑ W₁ₑ"
+        ]
+      ]
+    },
+    {
+      "id": "relu1",
+      "label": "ReLU",
+      "group": "E1",
+      "parents": [
+        "up1"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N1",
+        32
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "保留每個 token 的正值分量。",
+          "Aₑ = max(Uₑ, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "expert1",
+      "label": "投影 32 → 16",
+      "group": "E1",
+      "parents": [
+        "relu1"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N1",
+        16
+      ],
+      "steps": [
+        [
+          "投影 32 → 16",
+          "降回共同輸出寬度，再使用路由權重回填。",
+          "Yₑ = Aₑ W₂ₑ"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "ffn",
+          "axis": "F",
+          "path": [
+            "up1",
+            "relu1",
+            "expert1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "label": "派送至 E2",
+      "group": "E2",
+      "parents": [
+        "tokens",
+        "ids"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N2",
+        16
+      ],
+      "steps": [
+        [
+          "派送至 E2",
+          "依入選專家索引挑出 token；專家輸入的第一軸為局部 token 數。",
+          "Xₑ = X[where(I == 2).token]"
+        ]
+      ]
+    },
+    {
+      "id": "up2",
+      "label": "升維 16 → 32",
+      "group": "E2",
+      "parents": [
+        "g2"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N2",
+        32
+      ],
+      "steps": [
+        [
+          "升維 16 → 32",
+          "此專家具有自己的升維權重。",
+          "Uₑ = Xₑ W₁ₑ"
+        ]
+      ]
+    },
+    {
+      "id": "relu2",
+      "label": "ReLU",
+      "group": "E2",
+      "parents": [
+        "up2"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N2",
+        32
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "保留每個 token 的正值分量。",
+          "Aₑ = max(Uₑ, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "expert2",
+      "label": "投影 32 → 16",
+      "group": "E2",
+      "parents": [
+        "relu2"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N2",
+        16
+      ],
+      "steps": [
+        [
+          "投影 32 → 16",
+          "降回共同輸出寬度，再使用路由權重回填。",
+          "Yₑ = Aₑ W₂ₑ"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "ffn",
+          "axis": "F",
+          "path": [
+            "up2",
+            "relu2",
+            "expert2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "label": "派送至 E3",
+      "group": "E3",
+      "parents": [
+        "tokens",
+        "ids"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N3",
+        16
+      ],
+      "steps": [
+        [
+          "派送至 E3",
+          "依入選專家索引挑出 token；專家輸入的第一軸為局部 token 數。",
+          "Xₑ = X[where(I == 3).token]"
+        ]
+      ]
+    },
+    {
+      "id": "up3",
+      "label": "升維 16 → 32",
+      "group": "E3",
+      "parents": [
+        "g3"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N3",
+        32
+      ],
+      "steps": [
+        [
+          "升維 16 → 32",
+          "此專家具有自己的升維權重。",
+          "Uₑ = Xₑ W₁ₑ"
+        ]
+      ]
+    },
+    {
+      "id": "relu3",
+      "label": "ReLU",
+      "group": "E3",
+      "parents": [
+        "up3"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N3",
+        32
+      ],
+      "steps": [
+        [
+          "ReLU",
+          "保留每個 token 的正值分量。",
+          "Aₑ = max(Uₑ, 0)"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "activation",
+          "fn": "relu"
+        }
+      ]
+    },
+    {
+      "id": "expert3",
+      "label": "投影 32 → 16",
+      "group": "E3",
+      "parents": [
+        "relu3"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        "N3",
+        16
+      ],
+      "steps": [
+        [
+          "投影 32 → 16",
+          "降回共同輸出寬度，再使用路由權重回填。",
+          "Yₑ = Aₑ W₂ₑ"
+        ]
+      ],
+      "views": [
+        {
+          "kind": "ffn",
+          "axis": "F",
+          "path": [
+            "up3",
+            "relu3",
+            "expert3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "label": "加權 Scatter-add",
+      "group": "Y",
+      "parents": [
+        "expert0",
+        "expert1",
+        "expert2",
+        "expert3",
+        "ids",
+        "weights"
+      ],
+      "axes": [
+        "T",
+        "F"
+      ],
+      "shape": [
+        6,
+        16
+      ],
+      "steps": [
+        [
+          "加權 Scatter-add",
+          "依 token 與名額映射回原位置，累加兩位專家的加權輸出。",
+          "Y[t] = Σₛ α[t,s] · Expertᵢ₍ₜ,ₛ₎(X[t])"
+        ]
+      ]
+    }
+  ],
+  "inputs": [
+    "tokens"
+  ],
+  "outputs": [
+    "y"
+  ],
+  "spotlights": [
+    {
+      "id": "ids",
+      "label": "Top-2 索引"
+    },
+    {
+      "id": "expert1",
+      "label": "專家 FFN",
+      "view": "ffn"
+    },
+    {
+      "id": "y",
+      "label": "回填輸出"
+    }
+  ],
+  "sources": [
+    "examples/architecture_walkthroughs.py · moe()。尺寸與算子取自此範例的 NumPy 前向計算。"
+  ],
+  "initial": "E1"
+}
