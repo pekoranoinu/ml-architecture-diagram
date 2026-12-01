@@ -12,6 +12,14 @@ class AtlasMinitest < Minitest::Test
   end
   def data = self.class.probe
 
+  def test_parallel_vector_schedules
+    v=data.fetch('vectors')
+    assert_equal [1,1,2,2,1,1,2], %w[conv_split conv_lanewise conv_output conv_spatial fc_split fc_lanewise fc_output].map { |k| v.fetch(k) }
+    assert_equal 20,v['frames']
+    assert v['tail']
+    assert v['fits']
+  end
+
   def test_whole_operator_frames
     walk=data.fetch('walk')
     assert_equal ['[0, 0]','[0, 1]','[1, 0]','[1, 1]'],walk['conv'].map { |s,_| s.delete_prefix('Output [y, x] = ') }

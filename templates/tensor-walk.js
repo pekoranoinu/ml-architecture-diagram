@@ -32,7 +32,7 @@ function drawWalk(host,node){
  const seqButton=chain?button(links,"▷ Play sequence（連播）","walk-chain"):null;
  for(const id of [...node.parents.filter(id=>nodes.get(id).walk),...children.map(n=>n.id)]){
   const follow=button(links,(children.some(n=>n.id===id)?"→ ":"← ")+titles[nodes.get(id).walk.kind][0]);
-  follow.onclick=()=>{selectNode(id,"operator");const panel=$("micro").querySelector(".walk");panel.scrollIntoView({block:"start"});if(!reduced.matches)panel.playWalk()};
+  follow.onclick=()=>{selectNode(id,"operator");const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"});if(!reduced.matches)panel.playWalk()};
  }
  const mint="#80efc9",violet="#c0a5ff",amber="#ffcb88",muted="#aac0c4";
  const txt=(p,x,y,str,color="#dfebed",size=15,bold=false,anchor="start")=>S(p,"text",{x,y,fill:color,"font-size":size,"font-weight":bold?700:500,"text-anchor":anchor},str);
@@ -74,12 +74,12 @@ function drawWalk(host,node){
    if(f<total-1){f++;show();if(f<total-1||sequence)tick();else stop();return}
    stop();
    if(sequence&&nextFilter?.())return;
-   if(sequence&&chain){walkSequenceTarget=chain.id;selectNode(chain.id,"operator");const panel=$("micro").querySelector(".walk");panel.scrollIntoView({block:"start"});panel.playWalk()}
+   if(sequence&&chain){walkSequenceTarget=chain.id;selectNode(chain.id,"operator");const panel=$("micro").querySelector(".walk");panel.showWalk?.();panel.scrollIntoView({block:"start"});panel.playWalk()}
    sequence=false;
   },(kind==="conv"?370:1000)/Number(speed.value));
  }
  function start(){if(timer)return;if(!ready){pendingPlay=true;return}stop();if(total<2&&!sequence)return;if(f===total-1){f=0;show()}play.textContent="Ⅱ Pause（暫停）";play.setAttribute("aria-pressed","true");tick()}
- box.playWalk=start;
+ box.playWalk=start;box.pauseWalk=stop;
  if(seqButton)seqButton.onclick=()=>{stop();sequence=true;f=0;if(ready)show();start()};
  const seek=i=>{stop();if(!ready)return;f=Math.max(0,Math.min(total-1,i));show()};
  play.onclick=()=>timer||pendingPlay?stop():start();prev.onclick=()=>seek(f-1);next.onclick=()=>seek(f+1);step.oninput=()=>seek(Number(step.value));

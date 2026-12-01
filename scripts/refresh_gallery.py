@@ -38,13 +38,13 @@ def gloss(text):
 
 
 def capture(page, key, node):
-    target = {"mac": ".walk", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
+    target = {"mac": ".vector-panel", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
               "causal_decoder": ".family-figure", "graphsage": ".family-figure",
               "lif": ".family-figure"}.get(key, "#scroll")
     if target != "#scroll":
         page.evaluate("id=>selectNode(id,'operator')", node)
     if key == "mac":
-        page.locator('.walk[data-ready="true"] .walk-step').fill("2")
+        page.locator('.vector-panel[data-ready="true"] .vec-step').fill("1")
     elif key == "unet":
         page.locator(".allocation-key button").nth(1).click()
         page.locator(".signal-time").fill("67")
@@ -82,6 +82,8 @@ def build(destination):
                       "quantization": [("ternary", "Ternary（三值量化）")]}.get(key, [])
             view = "&amp;view=walk" if key == "mac" else ""
             links = "".join(f'<a href="{path}#layer={layer}{view}">{gloss(label)} →</a>' for layer, label in extras)
+            if key == "mac":
+                links += f'<a href="{path}#layer=conv&amp;view=vector">Vector MAC <small>（平行乘加）</small> →</a>'
             sections.append(f"""<article style="--tone:{accent}">
   <a class="preview" href="{path}" aria-label="開啟{name}全圖"><img alt="{name}的計算圖預覽" src="data:image/webp;base64,{thumbnail}"></a>
   <div class="copy"><h2><a href="{path}">{gloss(name)}</a></h2><p>{gloss(detail)}</p>

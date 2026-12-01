@@ -13,6 +13,19 @@ Read the operator implementation, initialization, active configuration and input
 | Graph message passing | Keep feature, edge_index and any edge weights/attributes as separate structural inputs. A model graph contains operations. The separate data graph lives in top-level graphs with labels, normalized [x,y] positions and directed [source,target] edges. Attach `kind: graph` with graph ID, reduce, update rule, optional initial target index and optional recorded aggregate/output feature vectors per target. `graphGlyph` on a node reuses that data graph in the overview. Materialize actual self-loops, duplicate edges and edge direction where relevant. Record degree normalization for GCN, target-neighborhood softmax for GAT, root projection for GraphSAGE, and the scope of readout. Use the captured graph or label a teaching example. |
 | Other or custom modules | Use named axes and the actual stage DAG for parallel or recurrent structures. Attach `kind: pipeline` with stages [operation, tensor shape] and facts [label,value] for a source-verified sequence. Use per-node steps and formulas for norms, embeddings, RNN/LSTM gates, diffusion steps, MoE dispatch/combine or custom operators. For multiple branches show connections in the stage instead of forcing a sequential schematic. |
 
+## Vector multiply–accumulate
+
+For a captured Conv2d or linear `walk`, open `#layer=NODE_ID&view=vector`. Supply all contributing inputs, biases and weights as described below. Multiple output filters enable input broadcast. Adjacent output positions enable weight broadcast. The explorer uses the recorded tensors directly.
+
+| Schedule | One frame | Accumulator |
+| --- | --- | --- |
+| Split-K | Multiply up to P disjoint slices of L terms from one activation/weight pair. | Sum lane dot products into one output, applying bias once. |
+| Lane-wise MAC | Accumulate P elementwise product vectors into P persistent vectors of length L. | Horizontally sum the vector accumulators and add bias once at the end. |
+| Output Parallel | Broadcast one activation slice to P captured weight vectors in the same input group. | Each output channel retains its own sum. |
+| Spatial Parallel (Conv2d) | Broadcast one filter slice to P windows from the chosen x coordinate through the end of that output row. | Each spatial position retains its own sum. |
+
+K is the total reduction dimension. A convolution flattens local input channel, kernel row, kernel column in that order. L is the vector length and P the number of simultaneous vector pairs. Tail frames display their actual valid terms. Full K evaluates complete dot products. The frame comparison holds the work fixed as P changes. Scope all performance claims to the illustrated schedule unless the model provides a measured hardware trace. An example preset is `#layer=conv&view=vector&algorithm=split&width=4&vectors=2`; schedules are `split`, `lanewise`, `output` and `spatial`.
+
 ## Whole-operator animation
 
 Use `#layer=NODE_ID&view=walk` for the spatial overview. The [runnable CNN → Flatten → FC example](../examples/mac_explorer.py) supplies all three animations from one forward pass. Keep scalar terms in the expandable detail or link directly with `view=terms`.

@@ -12,6 +12,7 @@ from render_tensor_explorer import render
 from tensor_view_checks import validate_views
 from llm_quant_walkthroughs import comparison_weights, decoder, decoder_parameters, quantize, SCHEMES
 from mac_explorer import spec as mac_example
+from vector_probe import observe_vectors
 from test_tensor_explorer_routing import CHECK
 
 def observations():
@@ -289,6 +290,7 @@ def observations():
             next(n for n in bad["nodes"] if n["id"]=="conv")["mac"]["traces"][0][key]=value
             try:validate_views(bad,{n["id"]:n for n in bad["nodes"]})
             except ValueError as err:mac["invalid"].append("MAC" in str(err))
+        obs["vectors"]=observe_vectors(page,root/"mac.html",example)
         browser.close()
     return obs
 

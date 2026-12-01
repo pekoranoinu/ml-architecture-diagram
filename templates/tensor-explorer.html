@@ -364,9 +364,10 @@ function openLinkedLayer(){
  if(!nodes.has(layer))return false;
  selectNode(layer,"operator");
  const view=query.get("view"),walk=(view==="walk"||view==="mac")&&$("micro").querySelector(".walk");
+ const vector=view==="vector"&&$("micro").querySelector(".vector-panel");
  const mac=!walk&&(view==="terms"||view==="mac")&&$("micro").querySelector(".mac-panel");
  if(mac?.closest?.("details"))mac.closest("details").open=true;
- (walk||mac||$("signature")).scrollIntoView();
+ (vector||walk||mac||$("signature")).scrollIntoView();
  if(!reduced.matches){if(walk)walk.playWalk();else if(mac)mac.querySelector(".mac-play").click()}
  return true;
 }

@@ -25,7 +25,7 @@ Use [operator-specific views](references/operator-views.md) for the model's own 
 
 Explain source-supported equations in the operator view. Define the symbols and substitute the selected index, scale, or tensor dimensions when these values are available. Preserve the actual masking, rounding, calibration domain and reset convention.
 
-For CNN → Flatten → FC, lead with the full operator animation. Each frame places the complete filter at one output position, transfers a feature-map row, or evaluates one activation row against one weight column. Use actual forward values, preserve a folded scalar-product detail, and identify the specific input sample. See [operator-specific views](references/operator-views.md).
+For CNN → Flatten → FC, lead with the full operator animation. Each frame places the complete filter at one output position, transfers a feature-map row, or evaluates one activation row against one weight column. Use actual forward values, preserve a folded scalar-product detail, and identify the specific input sample. See [operator-specific views](references/operator-views.md). For vector execution, distinguish vector length from the number of simultaneous vectors. Illustrate Split-K reduction, lane-wise vector accumulation with a final horizontal sum, activation broadcast across output channels and weight broadcast across spatial positions where supported. Show lane products, partial sums, bias, tail lengths and the schedule's frame count for identical work.
 
 The distributed ZIP includes a ready-to-open offline gallery at `examples/gallery/index.html`. It covers CNN → Flatten → FC scalar products, an LLM decoder, eight weight quantizers, U-Net, GraphSAGE, LIF, LSTM, MoE, and dual-encoder retrieval.
 

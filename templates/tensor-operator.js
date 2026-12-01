@@ -57,7 +57,23 @@ function showOperator(){
   const digits=percent>0&&percent<.1?"<0.1":percent>99.9&&percent<100?">99.9":Number(percent.toFixed(1));
   return label+" · "+digits+"%";
  });
+ const hasVector=n.walk&&["conv","linear"].includes(n.walk.kind);
+ const tabs=hasVector?part(host,"nav","vec-tabs"):null;
+ const vector=hasVector?drawVector(host,n):null;
  const walk=n.walk?drawWalk(host,n):null;
+ if(tabs){
+  tabs.setAttribute("aria-label","計算動畫");
+  const vb=ui("button",tabs,"Vector MAC（向量乘加）"),wb=ui("button",tabs,n.walk.kind==="conv"?"Filter Sweep（空間掃描）":"Matrix View（矩陣全圖）");
+  function chooseVector(on,animate){
+   vector.hidden=!on;walk.hidden=on;vb.setAttribute("aria-pressed",String(on));wb.setAttribute("aria-pressed",String(!on));
+   if(on){walk.pauseWalk();vector.prepareVector();if(animate)vector.playVector()}
+   else{vector.pauseVector();if(animate)walk.playWalk()}
+  }
+  vb.onclick=()=>chooseVector(true,!reduced.matches);wb.onclick=()=>chooseVector(false,!reduced.matches);
+  walk.showWalk=()=>chooseVector(false,false);vector.showVector=()=>chooseVector(true,false);
+  const view=new URLSearchParams(location.hash.slice(1)).get("view");
+  chooseVector(!["walk","mac","terms"].includes(view),!reduced.matches&&view!=="terms");
+ }
  let scalarHost=host;
  if(walk&&n.mac){scalarHost=part(host,"details","walk-details");ui("summary",scalarHost,"Scalar products（展開逐項乘加）")}
  const mac=n.mac?drawMac(scalarHost,n):null;
@@ -127,7 +143,7 @@ function showOperator(){
  }
  host.append(analysis);
  const sectionNav=part(head,"nav","op-sections");sectionNav.setAttribute("aria-label","算子檢視位置");
- for(const [label,section] of [[walk?"Animation（完整運算）":"MAC（逐項乘加）",walk||mac],["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
+ for(const [label,section] of [[walk?"Animation（完整運算）":"MAC（逐項乘加）",tabs||walk||mac],["Flow（資料流）",bench],["Formula（公式）",analysis.querySelector(".formula-card")],["Analysis（分析）",analysis.querySelector(".family-view")]]){
   if(!section||section.hidden)continue;
   const jump=ui("button",sectionNav,label);jump.onclick=()=>{section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:"start"})};
  }
