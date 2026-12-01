@@ -4,9 +4,14 @@ require 'open3'
 require 'json'
 class AtlasMinitest < Minitest::Test
   def self.probe
+    raise @probe_error if @probe_error
     @probe ||= begin
       out, err, status = Open3.capture3(ENV.fetch('PYTHON', 'python'), '-B', '-X', 'utf8', File.join(__dir__, 'atlas_probe.py'))
-      raise "Offline browser probe failed: #{err}" unless status.success?
+      unless status.success?
+        @probe_error = "Offline browser probe failed: #{err}"
+        warn @probe_error
+        raise @probe_error
+      end
       JSON.parse(out)
     end
   end
