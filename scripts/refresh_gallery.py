@@ -109,7 +109,7 @@ def build(destination):
             encoded = BytesIO()
             image.convert("RGB").save(encoded, format="WEBP", quality=92)
         thumb = b64encode(encoded.getvalue()).decode("ascii")
-        sections.append(f'<article style="--tone:#e4bb93"><a class="preview" href="detection_replay.html"><img alt="原圖上的 NMS 候選框與交集" src="data:image/webp;base64,{thumb}"></a><div class="copy"><h2><a href="detection_replay.html">Detection Head → NMS</a></h2><p>從輸出頭網格追蹤候選框，逐輪查看分數、交集、抑制判斷與最終輸出。</p><footer><a class="open" href="detection_replay.html">Open Replay（播放） →</a></footer></div></article>')
+        sections.append(f'<article style="--tone:#e4bb93"><a class="preview" href="detection_replay.html"><img alt="原圖上的 NMS 候選框與交集" src="data:image/webp;base64,{thumb}"></a><div class="copy"><h2><a href="detection_replay.html">Detection Head → NMS</a></h2><p>從輸出頭網格追蹤候選框，逐輪查看分數、交集、抑制判斷與最終輸出。</p><footer><a class="open" href="detection_replay.html">Open Replay（播放） →</a><a href="detection_replay.html#output">Prediction / Ground Truth（預測對照） →</a></footer></div></article>')
         browser.close()
     clips = [("signal-flow.webp", "觀看分支追蹤"), ("llm-quantization-walkthrough.webp", "觀看量化示範")]
     clip_links = "　".join(f'<a href="{file}">{label} ↗</a>' for file, label in clips if (destination / file).is_file())

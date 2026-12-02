@@ -24,7 +24,7 @@ A gesture should have a visible effect with an explanation. A box click should i
 
 **Convolution → Flatten → FC.** In the bundled NumPy teaching example, the final raw scores are 9 and −29. Open the output row and read both scores. Inspect the eight products and bias for each column, then follow Flatten back to the contributing feature maps. To ask about data movement, take the separate PE link and keep the sampled tensor fixed. The score values are reproducible from the fixture. Class names and calibrated probabilities would require extra evidence.
 
-**Detection replay.** Keep image ID, class and candidate ID attached to the selected box. Compare the displayed count at a baseline confidence cutoff with the current cutoff on the same stored post-NMS rows. Then trace a retained candidate into the source head, score rank and relevant NMS round. Dataset mAP belongs to the recorded evaluation protocol. Recomputing it after a model or evaluation change requires its labels and evaluator.
+**Detection replay.** Pair predictions and ground truth by image ID. Transform the annotation boxes through the exact preprocessing geometry, label the annotation source, and synchronize both images when navigating the test set. Preserve reference objects even when the prediction list is empty. Keep image ID, class and candidate ID attached to the selected box. Compare the displayed count at a baseline confidence cutoff with the current cutoff on the same stored post-NMS rows. Then trace a retained candidate into the source head, score rank and relevant NMS round. Dataset mAP belongs to the recorded evaluation protocol. Recomputing it after a model or evaluation change requires its labels and evaluator.
 
 ## Design sources
 

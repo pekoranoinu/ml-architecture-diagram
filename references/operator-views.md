@@ -1,5 +1,7 @@
 # Operator-specific interactive views
 
+Pass `groundTruth: {boxes, source}` with independent `[class, x1, y1, x2, y2]` reference rows in the same `side × side` pixel plane to the detection replay. An empty array denotes a verified empty target. The final output view pairs the reference and predicted image.
+
 Read the operator implementation, initialization, active configuration and input layout. Select the matching view on each node using its optional `views` array. A fused Conv + spike node can have both a kernel and a spike view. Show conventional logical input channels and physical stored weight channels separately when an implementation concatenates positive/negative counts, packs channels or groups filters. Keep the model → group → layer → algorithm navigation and ordered graph edges.
 
 | Model operation | Evidence and input contract |

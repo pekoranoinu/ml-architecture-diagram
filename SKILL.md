@@ -3,6 +3,8 @@ name: ml-architecture-diagram
 description: Analyze a neural network's architecture and inference behavior. Build editable architecture figures or offline interactive explorers from model code, graphs and captured tensors. Trace predictions, shapes and operators or compare quantization and execution dataflows.
 ---
 
+For inference replay, show each prediction beside the independently sourced ground truth for the same sample. Keep both in the same coordinate system. Apply model confidence controls only to predictions. Distinguish missing annotations from verified empty targets.
+
 # ML Architecture Diagram
 
 Start with the question the reader needs to answer. A researcher comparing two quantizers, a new reader tracing a detection, and an engineer checking a PE transfer can use the same model with different opening views. Honor a requested starting point or output format.

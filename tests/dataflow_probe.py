@@ -75,4 +75,26 @@ def observe_dataflow(page, root, model):
     assert '類別不同' in panel.locator('.nm-explain p').first.inner_text()
     panel.locator('.nm-step').select_option('7')
     assert panel.locator('svg rect[data-flat]').count()==scene()['kept']
+    # Check the annotated drawing against the two independent geometric primitives.
+    page.goto(dst.as_uri()+'#output')
+    reference=page.locator('.nm-final .gt-reference')
+    assert reference.is_visible()
+    boxes=reference.locator('.gt-box').evaluate_all(
+        "rs=>rs.map(r=>['x','y','width','height'].map(k=>Number(r.getAttribute(k))))")
+    assert boxes==[[168,168,220,220],[360,404,188,140]]
+    for width in (1280,390,320):
+        page.set_viewport_size({'width':width,'height':850})
+        images=page.locator('.nm-final figure img')
+        left,right=[im.bounding_box() for im in images.all()]
+        assert images.nth(0).get_attribute('src')==images.nth(1).get_attribute('src')
+        assert left['x']+left['width']<=right['x'] and abs(left['y']-right['y'])<1,(width,left,right)
+        assert abs(left['width']-right['width'])<1 and right['x']+right['width']<=width
+    states=page.evaluate("""()=>{const host=document.createElement('div');
+        drawDetectionReplay(host,{...scene,rows:[],kept:0,candidates:0});
+        const zero=[host.querySelector('.nm-stage figcaption').textContent,host.querySelectorAll('.gt-box').length];
+        drawDetectionTruth(host,{...scene,groundTruth:{boxes:[],source:'test'}});
+        const empty=host.querySelector('.gt-count').textContent;
+        drawDetectionTruth(host,{...scene,groundTruth:undefined});
+        return [...zero,empty,host.querySelector('.gt-count').textContent]}""")
+    assert states==['此影像在目前信心門檻下沒有輸出框。',2,'0 個標註','未提供標註']
     return counts

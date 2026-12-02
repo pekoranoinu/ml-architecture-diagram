@@ -1,3 +1,39 @@
+// Reference boxes are independently supplied [class, x1, y1, x2, y2] in the displayed input plane.
+function detectionClassColor(cls){
+ return ["#84d8ff","#ffb788","#bca6ff","#80e1b1","#f4a4c4","#ffe08c","#85d6cf"][cls%7];
+}
+function drawDetectionTruth(host,{photo,side,names,groundTruth,title}){
+ host.replaceChildren();host.classList.add("gt-reference");
+ const add=(p,tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;p.append(e);return e};
+ const ns="http://www.w3.org/2000/svg";
+ const svg=(p,tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;p.append(e);return e};
+ const header=add(host,"div","gt-header"),heading=add(header,"strong","","Ground Truth ");add(heading,"small","","（標註答案）");
+ const boxes=groundTruth?.boxes;
+ add(header,"span","gt-count",Array.isArray(boxes)?boxes.length+" 個標註":"未提供標註");
+ const plane=add(host,"div","gt-plane"),image=add(plane,"img","");image.alt=title+" · 標註答案";image.src=photo;
+ if(!Array.isArray(boxes)){add(host,"p","gt-caption","此影像未提供獨立的標註答案。");return}
+ // A normalized overlay keeps text and strokes legible for both small fixtures and full model inputs.
+ const display=640,scale=display/side;
+ const over=svg(plane,"svg",{viewBox:"0 0 640 640",role:"img","aria-label":title+" · "+boxes.length+" 個標註框"});
+ const labels=[],tally=new Map(),placed=[];
+ for(const [cls,x1,y1,x2,y2] of boxes){
+  const name=names[cls],color=detectionClassColor(cls);
+  tally.set(name,1+(tally.get(name)||0));
+  const rect=svg(over,"rect",{class:"gt-box",x:x1*scale,y:y1*scale,width:(x2-x1)*scale,height:(y2-y1)*scale,fill:"none",stroke:color,"stroke-width":3});
+  svg(rect,"title",{},name+" ["+[x1,y1,x2,y2].map(v=>Number(v.toFixed(2))).join(", ")+"] px");
+  labels.push({name,color,x:x1*scale,top:y1*scale,bottom:y2*scale});
+ }
+ for(const {name,color,x,top,bottom} of labels){
+  const w=name.length*11+18,h=25,left=Math.max(0,Math.min(display-w,x));
+  const ys=[top-h,top,bottom-h,bottom].map(y=>Math.max(0,Math.min(display-h,y)));
+  const y=ys.find(y=>!placed.some(b=>left<b[0]+b[2]&&b[0]<left+w&&y<b[1]+h&&b[1]<y+h));
+  if(y===undefined)continue;
+  placed.push([left,y,w]);svg(over,"rect",{x:left,y,width:w,height:h,rx:3,fill:color});
+  svg(over,"text",{x:left+7,y:y+18,fill:"#11171b","font-family":"Arial","font-weight":"bold","font-size":17},name);
+ }
+ add(host,"p","gt-caption",tally.size?[...tally].map(([name,n])=>name+" × "+n).join("　·　"):"已標註此影像，物件數為 0。");
+ if(groundTruth.source)add(host,"small","gt-source",groundTruth.source);
+}
 // Rows are score-ranked by the source NMS. state is the suppressing rank, -1 kept, or -2 unprocessed.
 function drawDetectionReplay(host,scene){
  const {rows,names,side,photo,conf,iou,limit}=scene;
@@ -9,11 +45,18 @@ function drawDetectionReplay(host,scene){
  add(title,"h3","","Detection Head → NMS");add(title,"p","",scene.title);add(header,"strong","df-shape",scene.rawCount.toLocaleString()+" × "+(5+names.length)+" → "+scene.kept+" × 6");
  const facts=add(host,"div","nm-facts");for(const [n,v] of [["Objectness > "+conf,scene.objectness],["Class score > "+conf,scene.candidates],["Sorted（排序後）",rows.length],["Kept（保留）",scene.kept]]){const b=add(facts,"div");add(b,"small","",n);add(b,"b","",v.toLocaleString())}
  const keep=rows.map((r,i)=>r.state===-1?i:-1).filter(i=>i>=0);
- if(!keep.length){add(host,"p","df-note","此影像在 Confidence Threshold（信心門檻）之上沒有輸出框。");return}
+ if(!keep.length){
+  const pair=add(host,"div","nm-main nm-final"),prediction=add(pair,"figure","nm-stage");
+  add(prediction,"strong","nm-pred-label","Prediction（模型預測） · 0 個框");
+  const img=add(add(prediction,"div","nm-photo"),"img");img.src=photo;img.alt=scene.title;
+  add(prediction,"figcaption","","此影像在目前信心門檻下沒有輸出框。");
+  drawDetectionTruth(add(pair,"figure","gt-reference"),scene);return;
+ }
  const phases=["Head Tensor","Grid & Anchor","Box Decode","Confidence","Select","IoU","Suppress / Keep","Output Boxes"];
  const bar=add(host,"nav","nm-phases"),main=add(host,"div","nm-main");
- const stage=add(main,"figure","nm-stage"),photoBox=add(stage,"div","nm-photo");const img=add(photoBox,"img");img.src=photo;img.alt=scene.title;
+ const stage=add(main,"figure","nm-stage"),predLabel=add(stage,"strong","nm-pred-label","Prediction（模型預測）"),photoBox=add(stage,"div","nm-photo");const img=add(photoBox,"img");img.src=photo;img.alt=scene.title;
  const over=svg(photoBox,"svg",{viewBox:"0 0 "+side+" "+side,role:"img","aria-label":"解碼框、交集與最後輸出框"});const cap=add(stage,"figcaption");
+ const ref=add(main,"figure","gt-reference");ref.hidden=true;
  const story=add(main,"section","nm-explain"),h=add(story,"h4"),body=add(story,"p"),math=add(story,"div","nm-math"),more=add(story,"p"),identity=add(story,"div","nm-identity");
  const layout=add(story,"section","nm-layout"),layoutHead=add(layout,"strong"),groups=add(layout,"div","nm-groups"),readout=add(layout,"output","nm-readout");
  const wordHost=add(host,"section","");
@@ -52,6 +95,8 @@ function drawDetectionReplay(host,scene){
   if(B&&phase===5&&inter)rect(l,t,iw,ih,"white",{fill:"#ffffff66","stroke-width":1});
   if(phase===7){for(const i of keep.filter(i=>i!==target)){const e=box(rows[i],"#69cbb1","");e.setAttribute("stroke-opacity",".7");e.setAttribute("pointer-events","stroke");e.onclick=()=>{target=i;paint()}}
    box(rows[target],amber,names[rows[target].cls]+" "+percent(rows[target].row[4]));}
+  main.classList.toggle("nm-final",phase===7);predLabel.hidden=ref.hidden=phase!==7;
+  if(phase===7&&!ref.childElementCount)drawDetectionTruth(ref,scene);
   if(finalGo)finalGo.hidden=phase!==7;
   const labels=["Head Tensor（輸出頭張量）","Grid & Anchor（網格與先驗框）","Box Decode（框座標解碼）","Confidence（信心分數）","Select（保留本輪最高分）","Intersection over Union（交並比）","Class-aware NMS（逐類抑制）","Output Boxes（最終偵測框）"];
   h.textContent=labels[phase];const no=5+names.length;
