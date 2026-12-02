@@ -12,6 +12,7 @@ from render_tensor_explorer import render
 from tensor_view_checks import validate_views
 from llm_quant_walkthroughs import comparison_weights, decoder, decoder_parameters, quantize, SCHEMES
 from mac_explorer import spec as mac_example
+from spike_conv_explorer import spec as spike_example
 from vector_probe import observe_vectors
 from dataflow_probe import observe_dataflow
 from analysis_probe import observe_analysis
@@ -299,6 +300,25 @@ def observations():
         obs["vectors"]=observe_vectors(page,root/"mac.html",example)
         obs["stationary"]=observe_dataflow(page,root,example)
         obs["case_studies"]=observe_analysis(page,root)
+        spike = spike_example()
+        (root/"spike.json").write_text(json.dumps(spike),encoding="utf8")
+        render(root/"spike.json",root/"spike.html")
+        page.goto((root/"spike.html").as_uri()+"#layer=spike&view=spike&out=0&in=0&x=2&y=2")
+        page.locator('.sp-inspector[data-match=true]').wait_for()
+        page.locator(".sp-tap").nth(4).click()
+        obs["spike"] = dict(comparisons=page.locator(".sp-comparison b").all_text_contents(),
+                            mapping=page.locator(".sp-match span").all_text_contents())
+        page.locator(".sp-y").fill("0")
+        page.locator(".sp-x").fill("0")
+        page.locator(".sp-tap").first.click()
+        obs["spike"]["padding"] = page.locator(".sp-a").inner_text()
+        obs["spike"]["shift"] = page.locator(".sp-shift").inner_text()
+        page.reload()
+        page.locator('.sp-inspector[data-match=true]').wait_for()
+        obs["spike"]["restored"] = [page.locator(cls).input_value() for cls in (".sp-out",".sp-channel",".sp-y",".sp-x")]
+        page.goto((root/"mac.html").as_uri()+"#layer=conv&view=terms")
+        page.locator(".mac-step").fill("10")
+        obs["spike"]["scalar_location"] = page.locator(".mac-map-index").inner_text()
         browser.close()
     return obs
 

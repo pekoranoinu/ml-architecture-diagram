@@ -20,6 +20,31 @@ function drawMac(host,n){
   const name=conv?"o = "+t.out+"   ·   y = "+t.at[0]+", x = "+t.at[1]:"Neuron "+t.out;
   make(select,"option","",name).value=i;
  }
+ let locate=null;
+ if(conv){
+  const region=make(box,"section","mac-location"),plot=make(region,"div","mac-map"),canvas=make(plot,"canvas","");
+  const H=axisSize(parent,"H"),W=axisSize(parent,"W");canvas.width=W;canvas.height=H;plot.style.aspectRatio=W+" / "+H;
+  const overlay=el("svg",plot,{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none","aria-hidden":"true"});
+  const rect=(ink)=>el("rect",overlay,{fill:"none",stroke:ink,"stroke-width":2,"vector-effect":"non-scaling-stroke"});
+  const footprint=rect("#75efca"),tap=rect("white");
+  const note=make(region,"div",""),full=!!n.walk?.x;
+  label(note,"h4","","Input Activation",full?"完整輸入切片":"座標示意，僅取樣窗有記錄值");
+  make(note,"p","","#"+parent.id+" "+parent.label+"　·　H ↓ 0–"+(H-1)+"，W → 0–"+(W-1));
+  const index=make(note,"b","mac-map-index"),detail=make(note,"p","");
+  const jump=n.walk?.spike?make(note,"a","mac-spike-link","以此位置查看放電門檻 →"):null;
+  const pic={canvas};let values,loading=null;
+  const place=(rect,top,left,height,width)=>{for(const [key,v] of Object.entries({x:left,y:top,height,width}))rect.setAttribute(key,v)};
+  locate=(t,c,r,s)=>{
+   const [y,x]=t.at,top=y*k.stride[0]-k.pad[0],left=x*k.stride[1]-k.pad[1];
+   const iy=top+r*k.dilation[0],ix=left+s*k.dilation[1];
+   if(values)paintActivationSlice(pic,values,c,H,W,[96,223,199]);
+   place(footprint,top,left,1+(kh-1)*k.dilation[0],1+(kw-1)*k.dilation[1]);place(tap,iy,ix,1,1);
+   index.textContent="X["+c+", "+iy+", "+ix+"]　→　Y["+t.out+", "+y+", "+x+"]";
+   detail.textContent="綠框標出卷積範圍，白框標出下方乘積的取樣位置。"+(iy<0||iy>=H||ix<0||ix>=W?"此位置位於圖外，讀取補零。":"");
+   if(jump)jump.href="#"+new URLSearchParams({layer:n.id,view:"spike",out:t.out,y,x,in:c,tap:r*kw+s});
+  };
+  box.prepareLocation=()=>{if(full&&!loading)loading=walkValues(n.walk.x).then(v=>{values=v;if(box.isConnected)paint(false)}).catch(e=>detail.textContent="無法載入完整切片。"+e.message)};
+ }
  const stage=make(box,"div","mac-stage");
  function operand(side,en,zh){
   const pane=make(stage,"div","mac-operand "+side);
@@ -74,6 +99,7 @@ function drawMac(host,n){
    }
   }
   if(conv){
+   locate(trace,ch+offset,ky,kx);
    const iy=trace.at[0]*k.stride[0]-k.pad[0]+ky*k.dilation[0],ix=trace.at[1]*k.stride[1]-k.pad[1]+kx*k.dilation[1];
    left.coord.textContent="X[c, y, x] = X["+[ch+offset,iy,ix].join(", ")+"]"+padText(frame);
    right.coord.textContent="W[o, i, ky, kx] = W["+[trace.out,ch,ky,kx].join(", ")+"]";

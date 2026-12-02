@@ -71,6 +71,19 @@ def validate_views(model, nodes):
         require(k and k["weight"][1] * k["groups"] == shape[0] and all(integer(extent(n, a)) for a in ("C","H","W")),
                 "convolution kernel, groups or feature extents disagree")
         require(not walk.get("rgb") or shape[0] == 3, "RGB requires three input channels")
+        if "spike" in walk:
+            t = walk["spike"]
+            channels, h, w = [extent(n, a) for a in ("C", "H", "W")]
+            require(isinstance(t, dict) and channels % k["groups"] == 0 and k.get("bias") is False
+                    and "zero" in k.get("paddingMode", "").lower(), "spike trace requires bias-free zero-padded convolution")
+            require(vector(t.get("pos"), 2, 0) and t["pos"][0] < h and t["pos"][1] < w, "invalid spike position")
+            require(integer(t.get("levels")) and type(t.get("shift")) is int and 0 <= t["shift"] <= 52
+                    and all(isinstance(t.get(key),list) and len(t[key]) == channels and all(type(v) is int and
+                        (key == "first" or v > 0) for v in t[key]) for key in ("first","spacing")), "invalid spike thresholds")
+            require(walk_buffer(t.get("w"), prod(k["weight"])) and walk_buffer(t.get("out"), channels*h*w),
+                    "supply all spike weights and the complete output tensor")
+            if "hist" in t:
+                require(vector(t["hist"], t["levels"]+1, 0) and sum(t["hist"]) == channels*h*w, "invalid spike histogram")
         filters = walk.get("filters")
         require(isinstance(filters, list) and filters, "supply a captured output filter")
         seen = set()

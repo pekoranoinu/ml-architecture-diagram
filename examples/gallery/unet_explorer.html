@@ -1289,14 +1289,16 @@ function showOperator(){
   for(const item of items)item.hidden=true;
   pages.set(key,{items,onOpen});ui("option",select,label).value=key;
  };
+ const spike=n.walk?.spike?spikeInspector(host,n):null;
  host.setView=(key,animate=false)=>{
   if(!pages.has(key))return;
-  host.restoreGeometry();walk?.pauseWalk();vector?.pauseVector();array?.pausePE();flow?.pauseFlow();
+  spike?.stop();host.restoreGeometry();walk?.pauseWalk();vector?.pauseVector();array?.pausePE();flow?.pauseFlow();
   if(mac?.querySelector(".mac-play")?.getAttribute("aria-pressed")==="true")mac.querySelector(".mac-play").click();
   for(const [id,page] of pages)for(const item of page.items)item.hidden=id!==key;
   host.dataset.view=key;select.value=key;pages.get(key).onOpen?.(animate);
  };
  host.addView("walk",n.walk?.kind==="conv"?"Filter Sweep（全圖運算）":n.walk?.kind==="flatten"?"Flatten（展開整列）":"Matrix Product（整列矩陣乘法）",[walk],play=>{if(play)walk.playWalk()});
+ host.addView("spike","Spike Inspector（卷積與脈衝門檻）",[spike],()=>spike.prepare());
  const family=analysis.querySelector(".family-view");
  if(family)host.append(family);
  host.addView("family","Operator Analysis（算子分析）",[family]);
@@ -1306,7 +1308,7 @@ function showOperator(){
  host.addView("pe","PE Array（處理單元陣列）",[array],play=>array.preparePE(play));
  host.addView("dataflow","Stationary Dataflow（資料流排程）",[flow],play=>flow.prepareFlow(play));
  host.addView("lanes","Vector MAC（平行乘加）",[vector],play=>{vector.prepareVector();if(play)vector.playVector()});
- host.addView("terms","Scalar Products（逐項驗算）",[mac]);
+ host.addView("terms","Scalar Products（逐項驗算）",[mac],()=>mac.prepareLocation?.());
  if(walk)walk.showWalk=()=>host.setView("walk");
  if(array)array.showPE=()=>host.setView("pe",!reduced.matches);
  if(flow)flow.showFlow=()=>host.setView("dataflow");

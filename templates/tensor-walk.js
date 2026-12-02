@@ -5,6 +5,21 @@ async function walkValues(data){
  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
  return new ({uint8:Uint8Array,int8:Int8Array,"<i2":Int16Array}[data.dtype])(raw);
 }
+// Paint one full CHW plane at native resolution and cache it as the focus moves.
+function paintActivationSlice(plane,data,index,h,w,color,fixedMax){
+ if(plane.last===index)return;
+ plane.last=index;
+ const ctx=plane.canvas.getContext("2d"),img=ctx.createImageData(w,h),start=index*h*w;
+ let lo=0,hi=fixedMax??0;
+ if(fixedMax===undefined)for(let i=0;i<h*w;i++){hi=Math.max(hi,data[start+i]);lo=Math.min(lo,data[start+i])}
+ const bg=[13,22,31],scale=color.map((v,i)=>(v-bg[i])/(hi-lo||1));
+ for(let i=0;i<h*w;i++){
+  const value=data[start+i]-lo;
+  for(let j=0;j<3;j++)img.data[i*4+j]=bg[j]+value*scale[j];
+  img.data[i*4+3]=255;
+ }
+ ctx.putImageData(img,0,0);plane.scale=lo+"–"+hi;
+}
 let walkSequenceTarget=null;
 function drawWalk(host,node){
  const cfg=node.walk,kind=cfg.kind,src=nodes.get(node.parents[0]),svgNS="http://www.w3.org/2000/svg";

@@ -17,6 +17,16 @@ class AtlasMinitest < Minitest::Test
   end
   def data = self.class.probe
 
+  def test_spike_patch_matches_the_input_and_numerical_thresholds
+    trace = data.fetch('spike')
+    assert_equal ['X[0, 4, 4] = 2', 'W[0, 0, 1, 1] = -3'], trace['mapping']
+    assert_equal ['-4 ≥ -4', '-4 < -1', '-4 < 2', '-4 < 5'], trace['comparisons']
+    assert_equal 'Zero Padding（零填補）[0, -2, -2] = 0', trace['padding']
+    assert_includes trace['shift'], '⌊-9 / 2^1⌋ = -5'
+    assert_equal %w[0 0 0 0], trace['restored']
+    assert_equal 'X[1, 0, 0]　→　Y[0, 0, 0]', trace['scalar_location']
+  end
+
   def test_whole_map_stationary_schedules_and_detection_replay
     assert_equal({'os'=>36, 'ws'=>36, 'rs'=>4},data.fetch('stationary'))
   end

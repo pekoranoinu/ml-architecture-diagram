@@ -19,10 +19,12 @@ EXAMPLES = ROOT / "examples"
 sys.path.insert(0, str(EXAMPLES))
 from graphsage_explorer import spec as graphsage_spec
 from mac_explorer import spec as mac_spec
+from spike_conv_explorer import spec as spike_spec
 from detection_replay import render as render_detection
 
 CARDS = [
     ('fc_matrix','Fully Connected（整列矩陣乘法）','每一幀把一整列輸入同時投影到三個輸出，圖上保留完整 X、Wᵀ、偏置與 Y。','X [3, 4]','Y [3, 3]','fc','Matrix Product（矩陣乘法）','#bfadff'),
+    ('spike_conv','Spike Convolution（脈衝卷積）','在完整特徵圖框出九個取樣位置，對照每個乘積與四個放電門檻。','X [3, 9, 11]','S [2, 5, 6]','spike','Spike Inspector（放電門檻）','#75ddc4'),
     ('mac','CNN → Flatten → FC（完整運算）','沿整張圖移動 Filter，跟隨特徵列展開，再查看整列輸入如何與每個權重欄相乘。','X [2, 4, 4]','Scores [2]','conv','Convolution（卷積）','#73ebc3'),
     ('unet','U-Net（影像分割）','解碼階段的 Concat（拼接）將 32 ch（66.7%）與 16 ch（33.3%）合為 48 ch。拖動 Channel Index（通道索引），查看每個輸出通道對應的輸入位置。','[1, 3, 64, 64]','[1, 3, 64, 64]','cat2','Skip Concat（跳接拼接）','#78dcc3'),
     ('causal_decoder','Causal Decoder LLM（因果解碼語言模型）','追蹤四個 Query Head（查詢頭）如何共享兩個 KV Head（鍵值頭），再逐步增加 KV Cache（鍵值快取）。','Token IDs [1, 4]','Logits [1, 4, 32] + K, V','gqa','Grouped-Query Attention（群組查詢注意力）','#8ecbff'),
@@ -43,7 +45,11 @@ def capture(page, key, node):
     target = {"mac": ".walk", "fc_matrix": ".fc-board", "unet": ".signal-stage", "quantization": ".diagnostic-grid",
               "causal_decoder": ".family-figure", "graphsage": ".family-figure",
               "lif": ".family-figure"}.get(key, "#scroll")
-    if key in ("mac","fc_matrix"):
+    if key == "spike_conv":
+        page.goto(page.url.split("#")[0]+"#layer=spike&view=spike")
+        page.locator('.sp-inspector[data-match="true"]').wait_for()
+        target = ".sp-board"
+    elif key in ("mac","fc_matrix"):
         page.goto(page.url.split("#")[0]+"#layer=fc&view=walk&from=case")
     elif target != "#scroll":
         page.evaluate("id=>selectNode(id,'operator')", node)
@@ -68,6 +74,8 @@ def build(destination):
     with TemporaryDirectory() as tmp, sync_playwright() as playwright:
         mac = Path(tmp) / "mac.json"
         mac.write_text(json.dumps(mac_spec(), ensure_ascii=False), encoding="utf-8")
+        spike = Path(tmp) / "spike.json"
+        spike.write_text(json.dumps(spike_spec(), ensure_ascii=False), encoding="utf-8")
         sage = Path(tmp) / "graphsage.json"
         sage.write_text(json.dumps(graphsage_spec(), ensure_ascii=False), encoding="utf-8")
         channel = os.getenv("ATLAS_BROWSER_CHANNEL", "msedge" if os.name == "nt" else "chromium")
@@ -76,13 +84,13 @@ def build(destination):
                                 reduced_motion="reduce", color_scheme="dark")
         for key, name, detail, src, dst, node, action, accent in CARDS:
             path = key + "_explorer.html"
-            source = {"graphsage": sage, "mac": mac, "lif": EXAMPLES / "lif_cell.json"}.get(key, EXAMPLES / (key + "_explorer.json"))
+            source = {"spike_conv": spike, "graphsage": sage, "mac": mac, "lif": EXAMPLES / "lif_cell.json"}.get(key, EXAMPLES / (key + "_explorer.json"))
             render(source, destination / path)
             page.goto((destination / path).as_uri())
             thumbnail = capture(page, key, node)
             extras = {"mac": [("flatten", "Flatten（特徵展開）"), ("fc", "Fully Connected（全連接）")], "causal_decoder": [("cache_k", "KV Cache（鍵值快取）"), ("res1", "Residual Add（殘差相加）")],
                       "quantization": [("ternary", "Ternary（三值量化）")]}.get(key, [])
-            view = "&amp;view=walk" if key in ("mac","fc_matrix") else ""
+            view = "&amp;view=walk" if key in ("mac","fc_matrix") else "&amp;view=spike" if key == "spike_conv" else ""
             links = "".join(f'<a href="{path}#layer={layer}{view}">{gloss(label)} →</a>' for layer, label in extras)
             if key == "mac":
                 links += f'<a href="{path}#layer=conv&amp;view=pe">PE Array <small>（三種資料流並排）</small> →</a>'
