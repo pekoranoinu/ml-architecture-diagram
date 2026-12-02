@@ -1,3 +1,124 @@
+// The graph operates on shifted integers; the recorded convolution stays pinned while probing.
+function drawSpikeTransfer(section, pauseSpatialScan){
+ const formula=part(section,"div","sp-params");
+ const figure=part(section,"div","sp-transfer");
+ const chart=el("svg",figure,{class:"sp-curve",role:"img","aria-label":"橫軸為右移後的整數 u，縱軸為放電數。實心端點包含門檻。"});
+ const read=part(figure,"div","sp-readout");
+ const actual=part(read,"span","sp-recorded");
+ const trial=part(read,"span","sp-probed");trial.setAttribute("aria-live","polite");
+ const thresholdMath=part(figure,"div","sp-boundary-math");
+ const bar=part(section,"div","sp-probe-controls");
+ const play=part(bar,"button","sp-sweep","▶ 播放門檻示範");play.type="button";
+ const label=part(bar,"label","sp-probe-label","試算輸入 u");
+ const slider=part(label,"input","sp-probe");slider.type="range";slider.step=1;slider.setAttribute("aria-label","試算右移後的整數 u");
+ const reset=part(bar,"button","sp-reset","回到實測點");reset.type="button";
+ let state=null,probe=null,timer=null,axis=null;
+ function stop(){
+  clearInterval(timer);timer=null;play.textContent="▶ 播放門檻示範";play.setAttribute("aria-pressed","false");
+ }
+ function draw(){
+  if(!state||section.closest("[hidden]"))return;
+  const {ts,T,D,u,record,loc}=state,n=ts.length,lo=T-D,hi=ts[n-1]+D;
+  const width=Math.max(272,Math.round(figure.getBoundingClientRect().width)-2);
+  const left=40,right=width-18,top=width<500?71:57,bottom=top+Math.max(136,Math.min(n,8)*36);
+  const value=probe??u,count=ts.filter(v=>value>=v).length;
+  const px=v=>left+(Math.min(hi,Math.max(lo,v))-lo)*(right-left)/(hi-lo);
+  const py=v=>bottom-v*(bottom-top)/n;
+  axis={left,right,lo,hi,width};
+  chart.setAttribute("viewBox","0 0 "+width+" "+(bottom+69));chart.style.height=(bottom+69)+"px";
+  chart.replaceChildren();
+  const mint="#70edc9",lilac="#bcaaff",amber="#ffce84",dim="#abbac8";
+  function line(x1,y1,x2,y2,color,stroke=1,dash=""){
+   el("line",chart,{x1,y1,x2,y2,stroke:color,"stroke-width":stroke,"stroke-dasharray":dash});
+  }
+  function textAt(x,y,message,anchor="middle",color=dim,size=13){
+   return el("text",chart,{x,y,"text-anchor":anchor,fill:color,"font-size":size,"data-label":"true"},String(message));
+  }
+  textAt(8,19,"Y ↑   Spike Count（脈衝數）","start","#dce8ef",14);
+  for(let j=0;j<=n;j++){
+   const yy=py(j);line(left,yy,right,yy,"#32414e",1,"2 5");
+   if(n<=8||j%Math.ceil(n/8)===0||j===n)textAt(left-10,yy+4,j,"end");
+  }
+  line(left,top-6,left,bottom+4,"#8ca3b0");line(left,bottom,right,bottom,"#8ca3b0");
+  if(n>1){
+   const a=px(ts[0]),b=px(ts[1]),h=top-21;
+   line(a,h,b,h,lilac);line(a,h-4,a,h+4,lilac);line(b,h-4,b,h+4,lilac);
+   textAt((a+b)/2,h-7,"D = "+D,"middle",lilac);
+  }
+  const spacing=(right-left)/(n+1),every=Math.max(1,Math.ceil(40/spacing));
+  for(let j=0;j<n;j++){
+   const x=px(ts[j]);
+   line(x,top,x,bottom+5,"#61707d",1,"3 5");
+   if(j%every===0||j===n-1&&spacing>=40){
+    textAt(x,bottom+20,ts[j],"middle","#ebe5ff",15);
+    textAt(x,bottom+38,j===0?"T":j===1?"T+D":"T+"+j+"D","middle",lilac,12);
+   }
+  }
+  textAt(right,bottom+59,"X →   Shifted Input u（右移後的整數）","end","#dce8ef",14);
+  for(let j=0;j<=n;j++){
+   const start=j?ts[j-1]:lo,end=j<n?ts[j]:hi;
+   line(px(start),py(j),px(end),py(j),j<=count?mint:lilac,3);
+   if(j<n){
+    const x=px(end),color=j<count?mint:lilac;
+    line(x,py(j)-3,x,py(j+1)+3,color,1.5,"3 3");
+    if(n<=8&&spacing>=40)textAt(x+7,(py(j)+py(j+1))/2+4,"+1","start",color,12);
+    el("circle",chart,{cx:x,cy:py(j),r:4.2,fill:"#101a24",stroke:color,"stroke-width":1.7});
+    el("circle",chart,{cx:x,cy:py(j+1),r:4.2,fill:color});
+   }
+  }
+  const mx=px(u),my=py(record);
+  const crowded=u>=lo&&u<=hi&&ts.some(v=>Math.abs(px(v)-mx)<13);
+  const pinX=crowded?Math.max(left+6,mx-12):mx,pinY=crowded?my-15:my;
+  if(crowded){
+   line(pinX,pinY,mx,my,amber,1.4);el("circle",chart,{cx:mx,cy:my,r:2,fill:amber});
+  }
+  const diamond=u<lo?"M "+mx+" "+my+" l 10 -6 v 12 Z":u>hi?"M "+mx+" "+my+" l -10 -6 v 12 Z":
+   "M "+pinX+" "+(pinY-6)+" l 6 6 -6 6 -6 -6 Z";
+  el("path",chart,{d:diamond,fill:amber,stroke:"#241d13","stroke-width":1.3,class:"sp-measured-point"});
+  if(probe!==null){
+   const x=px(probe),y=py(count);line(x,y+7,x,bottom,mint,1.3,"4 4");
+   el("circle",chart,{cx:x,cy:y,r:8.5,fill:"none",stroke:mint,"stroke-width":2.7,class:"sp-probe-point"});
+  }
+  actual.textContent="◆ 實測　u = "+u+" → "+record+" 脈衝"+(u<lo?"（在圖域左方）":u>hi?"（在圖域右方）":"");
+  trial.textContent=probe===null?"":("○ 試算　u = "+probe+" → "+count+" 脈衝");
+  const atBoundary=ts.indexOf(value),j=atBoundary>=0?atBoundary:Math.min(count,n-1);
+  const expression="θ["+j+"] = "+T+" + "+j+" × "+D+" = "+ts[j];
+  thresholdMath.textContent=atBoundary>=0?expression+"　·　u 剛好達標，脈衝數從 "+j+" 增為 "+(j+1)+"。":
+   count<n?"下一個門檻　"+expression+"　·　u 再增加 "+(ts[j]-value)+" 就多發 1 個脈衝。":
+   "最後一個門檻　"+expression+"　·　已達全部 "+n+" 個門檻。";
+  formula.textContent="S["+loc.join(", ")+"]"+"　·　T = "+T+"（首個門檻）　　D = "+D+"（間距）　　θ[j] = T + j × D，j = 0…"+(n-1);
+  chart.dataset.input=value;chart.dataset.count=count;chart.dataset.measured=u;chart.dataset.thresholds=ts.join(",");
+  slider.min=lo;slider.max=hi;slider.value=Math.min(hi,Math.max(lo,value));
+  slider.setAttribute("aria-valuetext","試算 "+slider.value+"，輸出 "+ts.filter(v=>Number(slider.value)>=v).length+" 個脈衝");
+  reset.disabled=probe===null;
+ }
+ function setProbe(v){pauseSpatialScan();probe=v;draw()}
+ slider.oninput=()=>{stop();setProbe(Number(slider.value))};
+ reset.onclick=()=>{stop();probe=null;draw()};
+ function pick(e){
+  if(!axis)return;
+  const r=chart.getBoundingClientRect(),p=(e.clientX-r.left)*axis.width/r.width;
+  const fraction=Math.min(1,Math.max(0,(p-axis.left)/(axis.right-axis.left)));
+  stop();setProbe(Math.round(axis.lo+fraction*(axis.hi-axis.lo)));
+ }
+ chart.onpointerdown=e=>{if(e.button!==0)return;chart.setPointerCapture(e.pointerId);pick(e)};
+ chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))pick(e)};
+ play.onclick=()=>{
+  if(!state)return;
+  if(timer){stop();return}
+  const frames=[...new Set(state.ts.flatMap(v=>[v-1,v]))];let i=0;
+  setProbe(frames[0]);play.textContent="Ⅱ 暫停示範";play.setAttribute("aria-pressed","true");
+  timer=setInterval(()=>{
+   if(!section.isConnected||section.closest("[hidden]")||document.hidden){stop();return}
+   setProbe(frames[++i]);if(i===frames.length-1)stop();
+  },850);
+ };
+ stop();
+ return {update(next){
+  if(!state||next.loc.some((v,i)=>v!==state.loc[i])){stop();probe=null}
+  state=next;draw();
+ },stop,draw};
+}
 // A captured zero-padded integer convolution followed by equally spaced comparators.
 function spikeInspector(host,n){
  const trace=n.walk.spike, parent=nodes.get(n.parents[0]), k=n.views.find(v=>v.kind==="kernel"&&v.weight);
@@ -70,7 +191,14 @@ function spikeInspector(host,n){
  const vector=make(strip,"canvas","sp-vector");vector.width=768;vector.height=34;
  const totals=make(strip,"p","sp-totals"),geom=make(strip,"p","sp-geometry");
  const threshold=make(box,"section","sp-threshold");title(threshold,"Spike Thresholds","放電門檻");
- const shifted=make(threshold,"div","sp-shift"),rule=make(threshold,"p","sp-rule"),cells=make(threshold,"div","sp-cells");
+ const shifted=make(threshold,"div","sp-shift");
+ const transfer=drawSpikeTransfer(threshold,stop);
+ const rule=make(threshold,"p","sp-rule","每跨上一階，輸出加 1。空心端點不含該值，實心端點表示相等就放電。");
+ const detail=make(threshold,"details","sp-comparisons");make(detail,"summary","","T、D 的來源與實測點的逐項比較");
+ const parameters=make(detail,"p","sp-parameter-calc");
+ if(trace.parameterSource)make(detail,"p","sp-parameter-source",trace.parameterSource);
+ const cells=make(detail,"div","sp-cells");
+ box.resizeTransfer=transfer.draw;
  if(trace.hist){
   const d=make(box,"details","sp-hist");make(d,"summary","","Spike Distribution（全層脈衝分布）");
   const all=trace.hist.reduce((a,b)=>a+b,0);
@@ -85,7 +213,7 @@ function spikeInspector(host,n){
  function setPosition(row,col){stop();y=Math.max(0,Math.min(oh-1,row));x=Math.max(0,Math.min(ow-1,col));render();save()}
  output.surface.onclick=e=>{if(!buffers)return;const rect=output.surface.getBoundingClientRect();setPosition(Math.floor((e.clientY-rect.top)*oh/rect.height),Math.floor((e.clientX-rect.left)*ow/rect.width))};
  output.surface.onkeydown=e=>{const delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(delta&&buffers){e.preventDefault();setPosition(y+delta[0],x+delta[1])}};
- play.onclick=()=>{if(!buffers)return;if(timer){stop();save();return}play.textContent="Ⅱ 暫停掃描";play.setAttribute("aria-pressed","true");timer=setInterval(()=>{
+ play.onclick=()=>{if(!buffers)return;transfer.stop();if(timer){stop();save();return}play.textContent="Ⅱ 暫停掃描";play.setAttribute("aria-pressed","true");timer=setInterval(()=>{
   if(!box.isConnected||box.hidden){stop();return}const next=(y*ow+x+1)%(oh*ow);y=Math.floor(next/ow);x=next%ow;render();save();
  },800)};
  channel.onchange=()=>{stop();c=Number(channel.value);render();save()};
@@ -148,7 +276,8 @@ function spikeInspector(host,n){
   totals.textContent="c = "+base+"…"+(base+inputs-1)+"　·　上方為正、下方為負　·　所選 c = "+c+" 貢獻 "+contributions[c-base]+"，全部相加 a = "+acc+"。";
   geom.textContent="Stride "+sh+" × "+sw+"　·　Padding [上, 左, 下, 右] = ["+k.pad.join(", ")+"]　·　Dilation "+dh+" × "+dw+"　·　輸入列 = "+y+" × "+sh+" − "+ph+" + ky × "+dh+"，欄 = "+x+" × "+sw+" − "+pw+" + kx × "+dw+"。";
   shifted.textContent="u = ⌊"+acc+" / 2^"+trace.shift+"⌋ = "+u+"　→　"+count+" / "+ts.length+" spikes";
-  rule.textContent="每達到一個門檻就計 1。此輸出通道的第一個門檻 t₁ = "+trace.first[o]+"，之後每次加 d = "+trace.spacing[o]+"。相等也計入。";
+  parameters.textContent="首個門檻 T = t₁ = θ[0] = "+ts[0]+(ts.length>1?"。相鄰門檻的距離 D = d = θ[1] − θ[0] = "+ts[1]+" − ("+ts[0]+") = "+trace.spacing[o]+"。":"。");
+  transfer.update({T:trace.first[o],D:trace.spacing[o],ts,u,record,loc:[o,y,x]});
   cells.replaceChildren();ts.forEach((v,j)=>{const hit=u>=v,card=make(cells,"div","sp-comparison"+(hit?" on":""));make(card,"small","","Threshold "+(j+1)+"（門檻）");make(card,"b","",u+(hit?" ≥ ":" < ")+v);make(card,"span","",hit?"✓ 達標 · +1":"未達 · +0")});
   connect();requestAnimationFrame(connect);
   box.dataset.match=String(count===record);if(count!==record)summary.textContent+="　重算 "+count+" 與記錄 "+record+" 不一致。";
@@ -157,9 +286,9 @@ function spikeInspector(host,n){
   if(buffers){render();return}
   if(!pending)pending=Promise.all([n.walk.x,trace.w,trace.out].map(walkValues)).then(values=>{
    buffers=values;c=initial("in",null,axisSize(parent,"C")-1);const tap=initial("tap",0,kh*kw-1);ky=Math.floor(tap/kw);kx=tap%kw;
-   if(box.isConnected)render();
+   if(box.isConnected){render();if(q.get("focus")==="threshold"&&q.get("layer")===n.id&&q.get("view")==="spike")requestAnimationFrame(()=>{if(box.isConnected&&!box.hidden)threshold.scrollIntoView({block:"start"})})}
   }).catch(err=>{summary.textContent="無法載入此層張量。"+err.message});
  };
- box.stop=stop;return box;
+ box.stop=()=>{stop();transfer.stop()};return box;
 }
-addEventListener("resize",()=>document.querySelector(".sp-inspector:not([hidden])")?.connectSpike());
+addEventListener("resize",()=>{const box=document.querySelector(".sp-inspector:not([hidden])");box?.connectSpike();box?.resizeTransfer()});

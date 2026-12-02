@@ -23,6 +23,8 @@ class AtlasMinitest < Minitest::Test
     assert_equal ['-4 ≥ -4', '-4 < -1', '-4 < 2', '-4 < 5'], trace['comparisons']
     assert_equal 'Zero Padding（零填補）[0, -2, -2] = 0', trace['padding']
     assert_includes trace['shift'], '⌊-9 / 2^1⌋ = -5'
+    assert_equal [0,1,1,2,2,3,3,4], trace['transfer']
+    assert_equal %w[-4 1], trace['reference']
     assert_equal %w[0 0 0 0], trace['restored']
     assert_equal 'X[1, 0, 0]　→　Y[0, 0, 0]', trace['scalar_location']
   end

@@ -308,6 +308,19 @@ def observations():
         page.locator(".sp-tap").nth(4).click()
         obs["spike"] = dict(comparisons=page.locator(".sp-comparison b").all_text_contents(),
                             mapping=page.locator(".sp-match span").all_text_contents())
+        chart=page.locator(".sp-curve")
+        slider=page.locator(".sp-probe")
+        observed=page.locator(".sp-recorded").inner_text()
+        obs["spike"]["transfer"]=[]
+        for value in (-5,-4,-2,-1,1,2,4,5):
+            slider.fill(str(value))
+            obs["spike"]["transfer"].append(int(chart.get_attribute("data-count")))
+            assert page.locator(".sp-recorded").inner_text()==observed
+        page.locator(".sp-reset").click()
+        obs["spike"]["reference"]=[chart.get_attribute("data-input"),chart.get_attribute("data-count")]
+        slider.focus()
+        page.keyboard.press("ArrowLeft")
+        assert chart.get_attribute("data-input")=="-5"
         page.locator(".sp-y").fill("0")
         page.locator(".sp-x").fill("0")
         page.locator(".sp-tap").first.click()

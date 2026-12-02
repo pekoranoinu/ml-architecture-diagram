@@ -92,6 +92,8 @@ def build(destination):
                       "quantization": [("ternary", "Ternary（三值量化）")]}.get(key, [])
             view = "&amp;view=walk" if key in ("mac","fc_matrix") else "&amp;view=spike" if key == "spike_conv" else ""
             links = "".join(f'<a href="{path}#layer={layer}{view}">{gloss(label)} →</a>' for layer, label in extras)
+            if key == "spike_conv":
+                links += f'<a href="{path}#layer=spike&amp;view=spike&amp;focus=threshold">Spike Thresholds <small>（門檻階梯圖）</small> →</a>'
             if key == "mac":
                 links += f'<a href="{path}#layer=conv&amp;view=pe">PE Array <small>（三種資料流並排）</small> →</a>'
             sections.append(f"""<article style="--tone:{accent}">

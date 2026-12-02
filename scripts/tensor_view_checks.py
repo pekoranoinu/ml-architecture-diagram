@@ -82,6 +82,8 @@ def validate_views(model, nodes):
                         (key == "first" or v > 0) for v in t[key]) for key in ("first","spacing")), "invalid spike thresholds")
             require(walk_buffer(t.get("w"), prod(k["weight"])) and walk_buffer(t.get("out"), channels*h*w),
                     "supply all spike weights and the complete output tensor")
+            if "parameterSource" in t:
+                require(isinstance(t["parameterSource"], str) and t["parameterSource"].strip(), "invalid threshold parameter source")
             if "hist" in t:
                 require(vector(t["hist"], t["levels"]+1, 0) and sum(t["hist"]) == channels*h*w, "invalid spike histogram")
         filters = walk.get("filters")
