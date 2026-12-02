@@ -13,3 +13,4 @@
 @container(min-width:611px){.sp-zoom:before,.sp-zoom:after{display:none}}
 @container(max-width:610px){.sp-board>.sp-leaders{display:none}}
 .sp-branch{margin-top:4px;color:var(--sa);font-size:13px}.sp-branch:empty{display:none}
+.sp-output .sp-axes{grid-template-columns:minmax(0,1fr) 20px}.sp-output .sp-w,.sp-output .sp-surface{grid-column:1}.sp-output .sp-h{grid-column:2;justify-self:end}

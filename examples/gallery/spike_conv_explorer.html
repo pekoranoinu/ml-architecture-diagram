@@ -234,6 +234,7 @@ b,strong{font-weight:700}
 @container(min-width:611px){.sp-zoom:before,.sp-zoom:after{display:none}}
 @container(max-width:610px){.sp-board>.sp-leaders{display:none}}
 .sp-branch{margin-top:4px;color:var(--sa);font-size:13px}.sp-branch:empty{display:none}
+.sp-output .sp-axes{grid-template-columns:minmax(0,1fr) 20px}.sp-output .sp-w,.sp-output .sp-surface{grid-column:1}.sp-output .sp-h{grid-column:2;justify-self:end}
 
 #caseStudy[hidden],#stats[hidden]{display:none}#caseStudy{border-inline-start:3px solid var(--accent);padding:3px 0 3px 15px;margin:12px 0}#caseStudy h2{font-size:clamp(18px,2vw,25px);line-height:1.3;margin:0;color:var(--ink)}#caseStudy p{font:600 clamp(16px,1.5vw,20px)/1.5 Arial,"Microsoft JhengHei",sans-serif;margin:6px 0;color:var(--ink)}#caseEvidence{display:block;font-size:14px;color:var(--muted)}#caseActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}#caseActions a,.case-back{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--control);text-decoration:none;font-size:15px}#caseActions a:first-child{border-color:var(--accent);color:var(--accent)}#caseActions a:focus-visible,.case-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -2006,7 +2007,7 @@ function spikeInspector(host,n){
  if(trace.hist){
   const d=make(box,"details","sp-hist");make(d,"summary","","Spike Distribution（全層脈衝分布）");
   const all=trace.hist.reduce((a,b)=>a+b,0);
-  make(d,"p","",trace.hist.map((v,i)=>i+" spikes · "+(100*v/all).toFixed(1)+"%").join("　 /　"));
+  make(d,"p","",trace.hist.map((v,i)=>i+(i===1?" spike · ":" spikes · ")+(100*v/all).toFixed(1)+"%").join("　 /　"));
  }
  function stop(){clearInterval(timer);timer=null;play.textContent="▶ 掃描下一個位置";play.setAttribute("aria-pressed","false")}
  function save(){
@@ -2050,7 +2051,7 @@ function spikeInspector(host,n){
   const ts=Array.from({length:trace.levels},(_,j)=>trace.first[o]+j*trace.spacing[o]);
   const count=ts.filter(v=>u>=v).length,record=S[(o*oh+y)*ow+x];
   const loc="["+o+", "+y+", "+x+"]";
-  summary.textContent="S"+loc+" = "+record+" spikes　·　"+inputs+" 個通道累加得到 "+acc+"，右移後以 "+u+" 比較 "+ts.length+" 個門檻。";
+  summary.textContent="S"+loc+" = "+record+(record===1?" spike":" spikes")+"　·　"+inputs+" 個通道累加得到 "+acc+"，右移後以 "+u+" 比較 "+ts.length+" 個門檻。";
   paintActivationSlice(input,X,c,height,width,[96,223,199]);paintActivationSlice(output,S,o,oh,ow,[255,192,103],trace.levels);
   const iy=y0+ky*dh,ix=x0+kx*dw,fh=(kh-1)*dh+1,fw=(kw-1)*dw+1;
   mark(input,y0,x0,fh,fw,iy,ix,"#61ffe1");mark(output,y,x,1,1,y,x,"#ffcd7d");

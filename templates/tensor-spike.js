@@ -74,7 +74,7 @@ function spikeInspector(host,n){
  if(trace.hist){
   const d=make(box,"details","sp-hist");make(d,"summary","","Spike Distribution（全層脈衝分布）");
   const all=trace.hist.reduce((a,b)=>a+b,0);
-  make(d,"p","",trace.hist.map((v,i)=>i+" spikes · "+(100*v/all).toFixed(1)+"%").join("　 /　"));
+  make(d,"p","",trace.hist.map((v,i)=>i+(i===1?" spike · ":" spikes · ")+(100*v/all).toFixed(1)+"%").join("　 /　"));
  }
  function stop(){clearInterval(timer);timer=null;play.textContent="▶ 掃描下一個位置";play.setAttribute("aria-pressed","false")}
  function save(){
@@ -118,7 +118,7 @@ function spikeInspector(host,n){
   const ts=Array.from({length:trace.levels},(_,j)=>trace.first[o]+j*trace.spacing[o]);
   const count=ts.filter(v=>u>=v).length,record=S[(o*oh+y)*ow+x];
   const loc="["+o+", "+y+", "+x+"]";
-  summary.textContent="S"+loc+" = "+record+" spikes　·　"+inputs+" 個通道累加得到 "+acc+"，右移後以 "+u+" 比較 "+ts.length+" 個門檻。";
+  summary.textContent="S"+loc+" = "+record+(record===1?" spike":" spikes")+"　·　"+inputs+" 個通道累加得到 "+acc+"，右移後以 "+u+" 比較 "+ts.length+" 個門檻。";
   paintActivationSlice(input,X,c,height,width,[96,223,199]);paintActivationSlice(output,S,o,oh,ow,[255,192,103],trace.levels);
   const iy=y0+ky*dh,ix=x0+kx*dw,fh=(kh-1)*dh+1,fw=(kw-1)*dw+1;
   mark(input,y0,x0,fh,fw,iy,ix,"#61ffe1");mark(output,y,x,1,1,y,x,"#ffcd7d");
